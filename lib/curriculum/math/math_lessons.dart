@@ -24,10 +24,22 @@ import 'book7/nani_book.dart';
 import 'book8/hanlin_book.dart';
 import 'book8/kangxuan_book.dart';
 import 'book8/nani_book.dart';
+import 'book9/hanlin_book.dart';
+import 'book9/kangxuan_book.dart';
+import 'book9/nani_book.dart';
+import 'book10/hanlin_book.dart';
+import 'book10/kangxuan_book.dart';
+import 'book10/nani_book.dart';
+import 'book11/hanlin_book.dart';
+import 'book11/kangxuan_book.dart';
+import 'book11/nani_book.dart';
+import 'book12/hanlin_book.dart';
+import 'book12/kangxuan_book.dart';
+import 'book12/nani_book.dart';
 
-/// 數學課程（國小 1–4 年級，上下學期）
+/// 數學課程（國小 1–6 年級，上下學期）
 ///
-/// 一到四年級上下學期依康軒、翰林、南一的單元順序編寫。
+/// 一到六年級上下學期依康軒、翰林、南一的單元順序編寫。
 /// 例子與練習為自編，對齊各版本單元，不摘錄出版社原文。
 /// 108 課綱的核心單元仍保留，和版本單元一起列出。
 final List<Lesson> kMathLessons = [
@@ -39,6 +51,10 @@ final List<Lesson> kMathLessons = [
   ...kKangxuanMathBook6Lessons,
   ...kKangxuanMathBook7Lessons,
   ...kKangxuanMathBook8Lessons,
+  ...kKangxuanMathBook9Lessons,
+  ...kKangxuanMathBook10Lessons,
+  ...kKangxuanMathBook11Lessons,
+  ...kKangxuanMathBook12Lessons,
   ...kHanlinMathBookLessons,
   ...kHanlinMathBook2Lessons,
   ...kHanlinMathBook3Lessons,
@@ -47,6 +63,10 @@ final List<Lesson> kMathLessons = [
   ...kHanlinMathBook6Lessons,
   ...kHanlinMathBook7Lessons,
   ...kHanlinMathBook8Lessons,
+  ...kHanlinMathBook9Lessons,
+  ...kHanlinMathBook10Lessons,
+  ...kHanlinMathBook11Lessons,
+  ...kHanlinMathBook12Lessons,
   ...kNaniMathBookLessons,
   ...kNaniMathBook2Lessons,
   ...kNaniMathBook3Lessons,
@@ -55,6 +75,10 @@ final List<Lesson> kMathLessons = [
   ...kNaniMathBook6Lessons,
   ...kNaniMathBook7Lessons,
   ...kNaniMathBook8Lessons,
+  ...kNaniMathBook9Lessons,
+  ...kNaniMathBook10Lessons,
+  ...kNaniMathBook11Lessons,
+  ...kNaniMathBook12Lessons,
   ...kMathCoreLessons,
 ];
 

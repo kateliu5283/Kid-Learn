@@ -39,7 +39,7 @@ enum TextbookPublisher {
   const TextbookPublisher(this.label, this.code);
 }
 
-/// 國語冊別。首冊是注音；第一、二冊是一年級，第三、四冊是二年級，第五、六冊是三年級，第七、八冊是四年級。
+/// 國語冊別。首冊是注音；第一、二冊是一年級，之後每學年兩冊，到第十二冊是六年級下學期。
 enum TextbookPart {
   primer('首冊', 0),
   volumeOne('第一冊', 1),
@@ -49,7 +49,11 @@ enum TextbookPart {
   volumeFive('第五冊', 5),
   volumeSix('第六冊', 6),
   volumeSeven('第七冊', 7),
-  volumeEight('第八冊', 8);
+  volumeEight('第八冊', 8),
+  volumeNine('第九冊', 9),
+  volumeTen('第十冊', 10),
+  volumeEleven('第十一冊', 11),
+  volumeTwelve('第十二冊', 12);
 
   final String label;
   final int order;

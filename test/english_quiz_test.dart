@@ -8,8 +8,8 @@ void main() {
     final lessons = buildSupplementaryDomainLessons()
         .where((l) => l.subjectId == 'english')
         .toList();
-    // 三、四年級英語改走版本課，通用課只剩 1、2、5、6 年級。
-    expect(lessons.length, 48);
+    // 三到六年級英語改走版本課，通用課只剩一、二年級。
+    expect(lessons.length, 24);
 
     for (final l in lessons) {
       expect(l.questions, isNotEmpty);

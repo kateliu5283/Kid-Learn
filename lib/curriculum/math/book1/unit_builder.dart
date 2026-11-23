@@ -248,9 +248,11 @@ enum _Drill {
   perimeter,
   equivFrac,
   cubic,
+  upper,
 }
 
 _Drill _drillFor(String title, {int grade = 1}) {
+  if (grade >= 5) return _Drill.upper;
   if (grade >= 4 && title == '長度') return _Drill.kilometer;
   switch (title) {
     case '10 以內的數':
@@ -682,6 +684,8 @@ List<Question> _expandQuestions({
       _fillBank(add, _equivFracBank);
     case _Drill.cubic:
       _fillBank(add, _cubicBank);
+    case _Drill.upper:
+      _fillUpper(add, title);
   }
 
   if (questions.length < 20 || questions.length > 24) {
@@ -2414,6 +2418,116 @@ const _cubicBank = [
   _BankQ('把形體分成兩塊再加起來，是在算？', '複合形體的體積', ['周長', '複合形體的體積', '角度', '時間'], '不規則的可以拆開再相加。'),
   _BankQ('高是 0，體積是？', '0', ['還是底面積', '0', '1', '不能是 0'], '沒有高度就沒有體積。'),
   _BankQ('長寬高都是 3，體積是？', '27 立方公分', ['9 立方公分', '18 立方公分', '27 立方公分', '6 立方公分'], '3 × 3 × 3 = 27。'),
+];
+
+/// 五、六年級單元的加練。依單元名稱選相近題庫，避免每課都做同一組題。
+void _fillUpper(_Add add, String title) {
+  if (title.contains('時間')) {
+    _fillMinutes(add);
+    return;
+  }
+  if (title.contains('除') &&
+      !title.contains('分數') &&
+      !title.contains('小數') &&
+      !title.contains('因數') &&
+      !title.contains('倍數')) {
+    _fillDivision(add);
+    return;
+  }
+  _fillBank(add, _upperBank(title));
+}
+
+List<_BankQ> _upperBank(String title) {
+  if (title.contains('因數') || title.contains('倍數') || title.contains('質')) {
+    return _factorBank;
+  }
+  if (title.contains('百分') ||
+      title.contains('比率') ||
+      title.contains('比值') ||
+      title.contains('速率') ||
+      title.contains('基準') ||
+      title.contains('比例') ||
+      title.contains('兩量') ||
+      title.contains('放大') ||
+      title.contains('縮小') ||
+      title.contains('縮圖')) {
+    return _ratioBank;
+  }
+  if (title.contains('折線') ||
+      title.contains('長條') ||
+      title.contains('統計') ||
+      title.contains('圓形圖')) {
+    return _tableBank;
+  }
+  if (title.contains('表面積') ||
+      title.contains('體積') ||
+      title.contains('容積') ||
+      title.contains('大單位')) {
+    return _cubicBank;
+  }
+  if (title.contains('小數') || title.contains('十進')) return _decimalBank;
+  if (title.contains('分數') ||
+      title.contains('擴') ||
+      title.contains('約分') ||
+      title.contains('通分') ||
+      title.contains('幾分')) {
+    return _equivFracBank;
+  }
+  if (title.contains('扇') || title.contains('圓')) return _circleBank;
+  if (title.contains('柱') ||
+      title.contains('錐') ||
+      title.contains('球') ||
+      title.contains('立體') ||
+      title.contains('角柱') ||
+      title.contains('正方') ||
+      title.contains('長方')) {
+    return _sortSolidBank;
+  }
+  if (title.contains('面積')) return _perimeterBank;
+  if (title.contains('對稱') ||
+      title.contains('多邊') ||
+      title.contains('平面')) {
+    return _triangleBank;
+  }
+  return _mixOpsBank;
+}
+
+const _factorBank = [
+  _BankQ('12 可以被 3 整除嗎？', '可以，餘數是 0', ['不可以', '可以，餘數是 0', '商一定是小數', '餘數是 3'], '12 ÷ 3 = 4，沒有剩下。'),
+  _BankQ('8 的因數有哪些？', '1、2、4、8', ['只有 8', '1、2、4、8', '2、4、6', '8、16、24'], '8 = 1×8 = 2×4。'),
+  _BankQ('一個數最小的因數一定是？', '1', ['0', '1', '2', '它自己的兩倍'], '1 可以整除任何整數。'),
+  _BankQ('一個數最大的因數是？', '它自己', ['0', '1', '它自己', '它的兩倍'], '自己除以自己商是 1。'),
+  _BankQ('4 的倍數，個位可能是？', '偶數', ['只有 1', '偶數', '只有 5', '一定是 7'], '4 的倍數都是偶數。'),
+  _BankQ('哪一個是 2 的倍數？', '18', ['17', '18', '21', '25'], '18 的個位是偶數。'),
+  _BankQ('哪一個是 5 的倍數？', '35', ['32', '35', '41', '53'], '個位是 0 或 5。'),
+  _BankQ('哪一個是 10 的倍數？', '70', ['65', '70', '75', '81'], '個位是 0。'),
+  _BankQ('6 和 9 的最大公因數是？', '3', ['1', '3', '6', '18'], '共同的因數裡最大的是 3。'),
+  _BankQ('4 和 6 的最小公倍數是？', '12', ['2', '12', '24', '4'], '12 是共同倍數裡最小的。'),
+  _BankQ('質數的因數只有？', '1 和它自己', ['很多個', '1 和它自己', '只有 0', '所有偶數'], '2、3、5、7 都是質數。'),
+  _BankQ('1 是質數嗎？', '不是', ['是', '不是', '只有偶數才不是', '它是合數'], '1 只有一個因數，質數要有兩個。'),
+  _BankQ('哪一個是合數？', '9', ['2', '3', '5', '9'], '9 = 3×3，除了 1 和自己還有別的因數。'),
+  _BankQ('兩數互質，最大公因數是？', '1', ['0', '1', '兩數相加', '兩數相乘'], '互質表示沒有大於 1 的公因數。'),
+  _BankQ('互質的兩數，最小公倍數是？', '兩數相乘', ['1', '較大的那個', '兩數相乘', '0'], '例如 3 和 4，最小公倍數是 12。'),
+  _BankQ('用短除法找最大公因數時，最後要把？', '所有除過的數相乘', ['商全部丟掉', '所有除過的數相乘', '只留最後一個商', '改成相減'], '除過的公因數乘起來就是最大公因數。'),
+];
+
+const _ratioBank = [
+  _BankQ('3 : 6 化成最簡整數比是？', '1 : 2', ['3 : 6', '1 : 2', '2 : 1', '6 : 3'], '前後同除以 3。'),
+  _BankQ('比值 1/2 等於百分之幾？', '50%', ['2%', '5%', '50%', '12%'], '1/2 = 0.5 = 50%。'),
+  _BankQ('百分率 25% 等於？', '1/4', ['1/25', '1/4', '25/1', '2/5'], '25% 是百分之二十五。'),
+  _BankQ('一班 20 人，女生占 25%，女生有幾人？', '5 人', ['4 人', '5 人', '8 人', '25 人'], '20 × 0.25 = 5。'),
+  _BankQ('路程 60 公里，時間 2 小時，速率是？', '每小時 30 公里', ['每小時 62 公里', '每小時 30 公里', '每小時 120 公里', '每小時 2 公里'], '速率 = 路程 ÷ 時間。'),
+  _BankQ('速率每小時 40 公里，走 3 小時，路程是？', '120 公里', ['43 公里', '120 公里', '37 公里', '12 公里'], '路程 = 速率 × 時間。'),
+  _BankQ('地圖上 1 公分代表 2 公里，3 公分代表？', '6 公里', ['3 公里', '5 公里', '6 公里', '23 公里'], '3 × 2 = 6。'),
+  _BankQ('圖形每一邊都變成 2 倍，這是？', '放大', ['縮小', '放大', '面積不變的平移', '旋轉 0 度'], '對應邊變長就是放大。'),
+  _BankQ('基準量是 100，比較量是 20，比率是？', '20%', ['5%', '20%', '80%', '120%'], '20 ÷ 100 = 20%。'),
+  _BankQ('知道比率和基準量，比較量要？', '基準量 × 比率', ['基準量 + 比率', '基準量 × 比率', '比率 ÷ 基準量', '兩個相減'], '部分 = 全部 × 所占的比率。'),
+  _BankQ('0.5 小時是幾分？', '30 分', ['5 分', '15 分', '30 分', '50 分'], '1 小時是 60 分，一半是 30 分。'),
+  _BankQ('每秒 10 公尺，換成每分要？', '乘 60', ['除以 60', '乘 60', '乘 100', '不用換'], '1 分有 60 秒。'),
+  _BankQ('甲比乙是 2 : 3，甲有 4，乙有？', '6', ['5', '6', '8', '3'], '2 份對 4，1 份是 2，乙是 3 份。'),
+  _BankQ('打折 80% 是？', '原價的 0.8 倍', ['少掉 80%', '原價的 0.8 倍', '變成 80 元一定', '加上 80%'], '付八成就是原價乘 0.8。'),
+  _BankQ('比例尺 1 : 1000，圖上 2 公分是實際？', '2000 公分', ['500 公分', '1002 公分', '2000 公分', '20 公分'], '2 × 1000 = 2000。'),
+  _BankQ('兩量成正比時，一方變 2 倍，另一方？', '也變 2 倍', ['變一半', '也變 2 倍', '不變', '變成 0'], '比值保持一樣。'),
 ];
 
 void _checkEquation(String title, MathQ q) {

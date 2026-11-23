@@ -3,19 +3,19 @@ import '../../services/topic_content_data.dart';
 import 'english_quiz.dart';
 import 'lesson_108_helpers.dart';
 
-/// 英語、自然（二～六年級）、社會、綜合：國小 1～6 年級、每學期 6 單元，對應 108 課綱常見主題軸（不依特定版本教科書）。
+/// 英語、自然、社會、綜合。三到六年級的英語、自然、社會改由版本單元提供；綜合仍依 108 課綱主題。
 List<Lesson> buildSupplementaryDomainLessons() {
   final out = <Lesson>[];
   for (var g = 1; g <= 6; g++) {
-    if (g == 3 || g == 4) continue;
+    if (g >= 3) continue;
     out.addAll(_englishForGrade(g));
   }
   for (var g = 2; g <= 6; g++) {
-    if (g == 3 || g == 4) continue;
+    if (g >= 3) continue;
     out.addAll(_scienceForGrade(g));
   }
   for (var g = 1; g <= 6; g++) {
-    if (g != 3 && g != 4) out.addAll(_socialForGrade(g));
+    if (g < 3) out.addAll(_socialForGrade(g));
     out.addAll(_lifeForGrade(g));
   }
   return out;

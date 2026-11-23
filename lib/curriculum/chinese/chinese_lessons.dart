@@ -24,13 +24,25 @@ import 'book7/nani_book.dart';
 import 'book8/hanlin_book.dart';
 import 'book8/kangxuan_book.dart';
 import 'book8/nani_book.dart';
+import 'book9/hanlin_book.dart';
+import 'book9/kangxuan_book.dart';
+import 'book9/nani_book.dart';
+import 'book10/hanlin_book.dart';
+import 'book10/kangxuan_book.dart';
+import 'book10/nani_book.dart';
+import 'book11/hanlin_book.dart';
+import 'book11/kangxuan_book.dart';
+import 'book11/nani_book.dart';
+import 'book12/hanlin_book.dart';
+import 'book12/kangxuan_book.dart';
+import 'book12/nani_book.dart';
 import 'primer/hanlin_primer.dart';
 import 'primer/kangxuan_primer.dart';
 import 'primer/nani_primer.dart';
 
-/// 國語課程（國小 1–4 年級，上下學期）
+/// 國語課程（國小 1–6 年級，上下學期）
 ///
-/// 一到四年級依康軒、翰林、南一的冊次編寫。
+/// 一到六年級依康軒、翰林、南一的冊次編寫。
 /// 課名與生字對齊公開字表，練習短文為自編，不摘錄出版社原文。
 /// 108 課綱的核心單元仍保留，和版本課文一起列出。
 final List<Lesson> kChineseLessons = [
@@ -43,6 +55,10 @@ final List<Lesson> kChineseLessons = [
   ...kKangxuanBook6Lessons,
   ...kKangxuanBook7Lessons,
   ...kKangxuanBook8Lessons,
+  ...kKangxuanBook9Lessons,
+  ...kKangxuanBook10Lessons,
+  ...kKangxuanBook11Lessons,
+  ...kKangxuanBook12Lessons,
   ...kHanlinPrimerLessons,
   ...kHanlinBookLessons,
   ...kHanlinBook2Lessons,
@@ -52,6 +68,10 @@ final List<Lesson> kChineseLessons = [
   ...kHanlinBook6Lessons,
   ...kHanlinBook7Lessons,
   ...kHanlinBook8Lessons,
+  ...kHanlinBook9Lessons,
+  ...kHanlinBook10Lessons,
+  ...kHanlinBook11Lessons,
+  ...kHanlinBook12Lessons,
   ...kNaniPrimerLessons,
   ...kNaniBookLessons,
   ...kNaniBook2Lessons,
@@ -61,6 +81,10 @@ final List<Lesson> kChineseLessons = [
   ...kNaniBook6Lessons,
   ...kNaniBook7Lessons,
   ...kNaniBook8Lessons,
+  ...kNaniBook9Lessons,
+  ...kNaniBook10Lessons,
+  ...kNaniBook11Lessons,
+  ...kNaniBook12Lessons,
   ...kChineseCoreLessons,
 ];
 
