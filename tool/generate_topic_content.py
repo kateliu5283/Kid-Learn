@@ -5,7 +5,11 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from topic_bodies import CHINESE_EXTRA, LIFE_EXTRA, SCIENCE_EXTRA, SOCIAL_EXTRA
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "lib/services/topic_content_data.dart"
@@ -564,7 +568,7 @@ def english_content(grade: int, title: str) -> dict:
 
 
 def science_content(grade: int, title: str) -> dict:
-    facts = SCIENCE_FACTS.get(title, _generic_science_facts(title))
+    facts = SCIENCE_FACTS.get(title) or SCIENCE_EXTRA.get(title) or _generic_science_facts(title)
     lines = [f"📖 {title}", "", facts["intro"], "", "重點整理："]
     lines.extend(facts["bullets"])
     lines += ["", "動手做：", facts["activity"], "", "想一想：", facts["think"]]
@@ -577,7 +581,7 @@ def science_content(grade: int, title: str) -> dict:
 
 def _generic_science_facts(title: str) -> dict:
     return {
-        "intro": f"「{title}」和我們 everyday 生活密切相關。跟著下面的重點，在 App 裡就能完成觀察與理解。",
+        "intro": f"「{title}」要靠觀察和紀錄來認識。跟著下面的步驟，在 App 裡就能完成。",
         "bullets": [
             f"🔍 觀察──注意和「{title}」有關的現象",
             "❓ 提問──「為什麼會這樣？」「如果改變條件呢？」",
@@ -643,7 +647,7 @@ SCIENCE_FACTS: dict[str, dict] = {
 
 
 def social_content(grade: int, title: str) -> dict:
-    body = SOCIAL_BODY.get(title, _generic_social(grade, title))
+    body = SOCIAL_BODY.get(title) or SOCIAL_EXTRA.get(title) or _generic_social(grade, title)
     lines = [f"📖 {title}", "", body["intro"], "", "重點整理："]
     lines.extend(body["bullets"])
     lines += ["", "生活連結：", body["life"], "", "想一想：", body["think"]]
@@ -706,7 +710,7 @@ SOCIAL_BODY: dict[str, dict] = {
 
 
 def life_content(grade: int, title: str) -> dict:
-    body = LIFE_BODY.get(title, _generic_life(grade, title))
+    body = LIFE_BODY.get(title) or LIFE_EXTRA.get(title) or _generic_life(grade, title)
     lines = [f"📖 {title}", "", body["intro"], "", "重點整理："]
     lines.extend(body["bullets"])
     lines += ["", "跟著做：", body["activity"], "", "想一想：", body["think"]]
@@ -715,7 +719,7 @@ def life_content(grade: int, title: str) -> dict:
 
 def _generic_life(grade: int, title: str) -> dict:
     return {
-        "intro": f"「{title}」是國小 {grade} 年級重要的生活能力，能幫助我們更好地照顧自己、與人相處。",
+        "intro": f"「{title}」是國小 {grade} 年級要練習的生活能力，能幫助我們照顧自己、與人相處。",
         "bullets": [
             f"👀 觀察──想想「{title}」和你每天的生活有什麼關係",
             "✋ 試試看──讀完後立刻做一件相關的小事",
@@ -769,7 +773,7 @@ LIFE_BODY: dict[str, dict] = {
 
 
 def chinese_content(grade: int, title: str) -> dict:
-    body = CHINESE_BODY.get(title, _generic_chinese(grade, title))
+    body = CHINESE_BODY.get(title) or CHINESE_EXTRA.get(title) or _generic_chinese(grade, title)
     lines = [f"📖 {title}", "", body["passage"], "", "重點整理："]
     lines.extend(body["bullets"])
     lines += ["", "練習：", body["practice"]]
@@ -779,7 +783,7 @@ def chinese_content(grade: int, title: str) -> dict:
 
 def _generic_chinese(grade: int, title: str) -> dict:
     return {
-        "passage": f"「{title}」是國小 {grade} 年級國語的重要學習內容。\n\n"
+        "passage": f"「{title}」是國小 {grade} 年級國語的閱讀與寫作練習。\n\n"
         f"閱讀時，先找出段落大意，再思考作者想傳達什麼。寫作時，先列大綱，再逐段擴寫。\n\n"
         f"例：讀到「他跑向操場」這一句，可以問──誰跑向操場？為什麼？這就是「{title}」的基礎練習。",
         "bullets": [

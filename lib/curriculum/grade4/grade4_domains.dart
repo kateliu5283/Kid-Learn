@@ -5,7 +5,7 @@ import '../grade3/domain_builder.dart';
 ///
 /// 自然四上對齊康軒、翰林、南一常見單元。自然四下、南一部分單元，
 /// 以及社會各單元，依 108 課綱四年級學習內容整理，不是逐字課本課名。
-/// 英語對應康軒 Wonder World、翰林 Here We Go，不含南一。
+/// 英語對應康軒 Wonder World、翰林 Here We Go；南一英語在 english/nani_english.dart。
 /// 句子為自編，不摘錄教科書原文。
 final List<Lesson> kGrade4DomainLessons = [
   domainUnit(

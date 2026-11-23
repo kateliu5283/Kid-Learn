@@ -95,7 +95,21 @@ void main() {
     );
     expect(
       _titles(5, 'english', TextbookPublisher.nani, Semester.first),
-      isEmpty,
+      [
+        'What Does She Do?',
+        'How Do You Feel?',
+        'Which Subject Do You Like?',
+        'There Was a Party',
+      ],
+    );
+    expect(
+      _titles(5, 'english', TextbookPublisher.nani, Semester.second),
+      [
+        'What Time Did You Get Up?',
+        'How Tall Are You?',
+        'I Am Going to the Library',
+        'Could You Help Me?',
+      ],
     );
 
     expect(
@@ -182,8 +196,22 @@ void main() {
       ['If It Rains', 'Save the Earth', "I Think It's Fair", 'Good Luck'],
     );
     expect(
+      _titles(6, 'english', TextbookPublisher.nani, Semester.first),
+      [
+        'What Were They Doing?',
+        'How Long Have You Learned English?',
+        'You Should Drink Water',
+        'Have You Finished?',
+      ],
+    );
+    expect(
       _titles(6, 'english', TextbookPublisher.nani, Semester.second),
-      isEmpty,
+      [
+        'If It Is Rainy, I Will Read',
+        'How Can We Save Water?',
+        'I Think It Is Fair',
+        'Good Luck Next Year',
+      ],
     );
 
     for (final grade in [5, 6]) {

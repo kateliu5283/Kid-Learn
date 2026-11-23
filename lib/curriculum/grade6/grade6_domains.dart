@@ -6,7 +6,7 @@ import '../grade3/domain_builder.dart';
 /// 國語課名與數學單元對齊 114 學年康軒、翰林、南一目錄。
 /// 自然五上康軒、社會五上康軒與翰林的單元名稱對齊公開課程計畫；
 /// 其餘自然、社會單元依 108 課綱高年級主題整理成各版本單元，
-/// 英語對應康軒、翰林常見句型，不含南一。
+/// 英語對應康軒、翰林常見句型；南一英語在 english/nani_english.dart。
 /// 句子為自編，不摘錄教科書原文。
 final List<Lesson> kGrade6DomainLessons = [
   domainUnit(

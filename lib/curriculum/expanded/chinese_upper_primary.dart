@@ -65,6 +65,7 @@ List<Lesson> buildChineseUpperPrimaryLessons() {
                   '\n\n閱讀時可標示關鍵句，寫作時先列大綱再擴寫。'),
           keyPoints: topic?.keyPoints ?? const [],
           vocabulary: topic?.vocabulary ?? const [],
+          objectives: _chineseObjectives(title, topic?.keyPoints ?? const []),
         ),
       );
     }
@@ -86,11 +87,27 @@ List<Lesson> buildChineseUpperPrimaryLessons() {
                   '\n\n多朗讀、多思考作者寫作目的，有助於理解文本。'),
           keyPoints: topic?.keyPoints ?? const [],
           vocabulary: topic?.vocabulary ?? const [],
+          objectives: _chineseObjectives(title, topic?.keyPoints ?? const []),
         ),
       );
     }
   }
   return out;
+}
+
+List<String> _chineseObjectives(String title, List<String> keyPoints) {
+  if (keyPoints.length >= 2) {
+    return [
+      '能說明「$title」：${keyPoints[0]}',
+      '能運用：${keyPoints[1]}',
+      if (keyPoints.length > 2) '能記得：${keyPoints[2]}',
+    ];
+  }
+  return [
+    '能用自己的話說出「$title」在講什麼',
+    '能從課文舉一個例子',
+    '能完成本課練習',
+  ];
 }
 
 String _semContentIntro(int grade, Semester sem, String focus) {

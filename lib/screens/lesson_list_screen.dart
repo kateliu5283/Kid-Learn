@@ -47,10 +47,7 @@ class _LessonListScreenState extends State<LessonListScreen> {
     }).toList();
     final showPublisher = inSemester.any((l) => l.publisher != null);
 
-    final filtered = inSemester.where((l) {
-      if (!showPublisher || _publisherFilter == null) return true;
-      return l.publisher == null || l.publisher == _publisherFilter;
-    }).toList()
+    final filtered = lessonsForPublisherView(inSemester, _publisherFilter)
       ..sort((a, b) {
         final semCmp =
             (a.semester?.index ?? 99).compareTo(b.semester?.index ?? 99);

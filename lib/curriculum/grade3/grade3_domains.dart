@@ -4,7 +4,7 @@ import 'domain_builder.dart';
 /// 三年級自然、社會、英語，依康軒、翰林、南一的單元順序編寫。
 ///
 /// 單元名稱對齊 114 學年度常見課本目錄。句子為自編，不摘錄教科書原文。
-/// 英語對應康軒 Wonder World 1–2、翰林 Here We Go 1–2。
+/// 英語對應康軒 Wonder World、翰林 Here We Go；南一英語在 english/nani_english.dart。
 final List<Lesson> kGrade3DomainLessons = [
   domainUnit(
     id: 'sc-g3-1-kx-u01',

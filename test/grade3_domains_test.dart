@@ -71,11 +71,34 @@ void main() {
     );
     expect(
       _titles('english', TextbookPublisher.hanlin, Semester.first),
-      ["What's Your Name?", 'How Old Are You?', "What's This?", 'What Color Is It?'],
+      [
+        "What's Your Name?",
+        'How Old Are You?',
+        "What's This?",
+        'What Color Is It?'
+      ],
     );
     expect(
       _titles('english', TextbookPublisher.hanlin, Semester.second),
       ['Is That a Dog?', 'Can You Swim?', "Who's She?", 'Is He a Teacher?'],
+    );
+    expect(
+      _titles('english', TextbookPublisher.nani, Semester.first),
+      [
+        'Hello, How Are You?',
+        'This Is My Family',
+        'I Like Apples',
+        'How Many Pencils?',
+      ],
+    );
+    expect(
+      _titles('english', TextbookPublisher.nani, Semester.second),
+      [
+        'Where Is My Bag?',
+        'I Can Swim',
+        'What Do You Have?',
+        'It Is Red',
+      ],
     );
 
     final books = kLessons.where(
@@ -125,7 +148,8 @@ void main() {
   });
 }
 
-List<String> _titles(String subject, TextbookPublisher publisher, Semester semester) {
+List<String> _titles(
+    String subject, TextbookPublisher publisher, Semester semester) {
   final lessons = kLessons
       .where((l) =>
           l.subjectId == subject &&

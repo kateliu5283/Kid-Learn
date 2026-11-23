@@ -95,7 +95,21 @@ void main() {
     );
     expect(
       _titles('english', TextbookPublisher.nani, Semester.first),
-      isEmpty,
+      [
+        'What Day Is Today?',
+        'There Is a Cat',
+        'Do You Like Spring?',
+        'I Have a Cold',
+      ],
+    );
+    expect(
+      _titles('english', TextbookPublisher.nani, Semester.second),
+      [
+        'She Is Reading',
+        'How Is the Weather?',
+        'I Want Some Water',
+        'Let Us Go to the Park',
+      ],
     );
 
     final books = kLessons.where(

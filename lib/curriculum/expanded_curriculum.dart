@@ -1,4 +1,5 @@
 import '../models/lesson.dart';
+import 'english/nani_english.dart';
 import 'expanded/supplementary_domains.dart';
 import 'expanded/math_upper_primary.dart';
 import 'expanded/chinese_upper_primary.dart';
@@ -17,4 +18,5 @@ final List<Lesson> kExpanded108Lessons = [
   ...kGrade4DomainLessons,
   ...kGrade5DomainLessons,
   ...kGrade6DomainLessons,
+  ...kNaniEnglishLessons,
 ];
