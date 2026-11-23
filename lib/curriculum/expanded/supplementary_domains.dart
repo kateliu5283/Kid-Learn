@@ -7,13 +7,15 @@ import 'lesson_108_helpers.dart';
 List<Lesson> buildSupplementaryDomainLessons() {
   final out = <Lesson>[];
   for (var g = 1; g <= 6; g++) {
+    if (g == 3) continue;
     out.addAll(_englishForGrade(g));
   }
   for (var g = 2; g <= 6; g++) {
+    if (g == 3) continue;
     out.addAll(_scienceForGrade(g));
   }
   for (var g = 1; g <= 6; g++) {
-    out.addAll(_socialForGrade(g));
+    if (g != 3) out.addAll(_socialForGrade(g));
     out.addAll(_lifeForGrade(g));
   }
   return out;

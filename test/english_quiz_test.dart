@@ -8,7 +8,7 @@ void main() {
     final lessons = buildSupplementaryDomainLessons()
         .where((l) => l.subjectId == 'english')
         .toList();
-    expect(lessons.length, 72);
+    expect(lessons.length, 60);
 
     for (final l in lessons) {
       expect(l.questions, isNotEmpty);
