@@ -156,10 +156,9 @@ void main() {
     );
     expect(grade1.length, withWriting.length);
     expect(grade1.first.name, '康軒・貓咪');
-    expect(
-      writingSetsFor(kLessons.where((l) => l.grade == 2)),
-      isEmpty,
-    );
+    final grade2 = writingSetsFor(kLessons.where((l) => l.grade == 2));
+    expect(grade2, hasLength(72));
+    expect(grade2.every((set) => set.characters.length >= 8), isTrue);
   });
 }
 

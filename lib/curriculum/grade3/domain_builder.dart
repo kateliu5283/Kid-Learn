@@ -2,9 +2,9 @@ import '../../models/lesson.dart';
 import '../../models/lesson_block.dart';
 import '../../models/question.dart';
 
-/// 三年級自然、社會、英語的一個單元。
+/// 三、四年級自然、社會、英語的一個單元。
 ///
-/// 內容為自編，單元名稱對齊康軒、翰林、南一的三年級課本，不摘錄教科書原文。
+/// 內容為自編，單元名稱對齊康軒、翰林、南一的課本，不摘錄教科書原文。
 Lesson domainUnit({
   required String id,
   required String subjectId,
@@ -22,6 +22,7 @@ Lesson domainUnit({
   required List<VocabItem> vocabulary,
   required List<DomainQ> questions,
   TextbookPublisher? publisher,
+  int grade = 3,
 }) {
   if (unit < 1 || unit > 12) {
     throw StateError('$title 的單元編號要在 1 到 12');
@@ -74,7 +75,7 @@ $tip
   return Lesson(
     id: id,
     subjectId: subjectId,
-    grade: 3,
+    grade: grade,
     track: CurriculumTrack.core,
     semester: semester,
     unit: unit,

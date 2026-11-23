@@ -4,8 +4,8 @@ import 'math/math_lessons.dart';
 import 'science/science_g1_lessons.dart';
 import 'expanded_curriculum.dart';
 
-/// 全冊課程單元彙整：國語、數學、自然、社會（1～3 年含三版本單元；自然另有小一），
-/// 以及依 108 課綱補齊之擴充單元（英語、社會、綜合；自然 2、4～6 年；數學 4～6 年；國語 5～6 年）。
+/// 全冊課程單元彙整：國語、數學、自然、社會（1～4 年含三版本單元；自然另有小一），
+/// 以及依 108 課綱補齊之擴充單元（英語、社會、綜合；自然 2、5～6 年；數學 4～6 年核心單元；國語 5～6 年）。
 final List<Lesson> kLessons = [
   ...kScienceG1Lessons,
   ...kChineseLessons,

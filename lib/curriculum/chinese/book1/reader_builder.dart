@@ -82,6 +82,8 @@ Lesson readerLesson({
     TextbookPart.volumeFour => 'v4',
     TextbookPart.volumeFive => 'v5',
     TextbookPart.volumeSix => 'v6',
+    TextbookPart.volumeSeven => 'v7',
+    TextbookPart.volumeEight => 'v8',
   };
   final id = 'cl-c-$grade-$term-$code-$vol-${unit.toString().padLeft(2, '0')}';
   final writing = [

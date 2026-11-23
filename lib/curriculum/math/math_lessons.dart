@@ -18,10 +18,16 @@ import 'book5/nani_book.dart';
 import 'book6/hanlin_book.dart';
 import 'book6/kangxuan_book.dart';
 import 'book6/nani_book.dart';
+import 'book7/hanlin_book.dart';
+import 'book7/kangxuan_book.dart';
+import 'book7/nani_book.dart';
+import 'book8/hanlin_book.dart';
+import 'book8/kangxuan_book.dart';
+import 'book8/nani_book.dart';
 
-/// 數學課程（國小 1–3 年級，上下學期）
+/// 數學課程（國小 1–4 年級，上下學期）
 ///
-/// 一到三年級上下學期依康軒、翰林、南一的單元順序編寫。
+/// 一到四年級上下學期依康軒、翰林、南一的單元順序編寫。
 /// 例子與練習為自編，對齊各版本單元，不摘錄出版社原文。
 /// 108 課綱的核心單元仍保留，和版本單元一起列出。
 final List<Lesson> kMathLessons = [
@@ -31,18 +37,24 @@ final List<Lesson> kMathLessons = [
   ...kKangxuanMathBook4Lessons,
   ...kKangxuanMathBook5Lessons,
   ...kKangxuanMathBook6Lessons,
+  ...kKangxuanMathBook7Lessons,
+  ...kKangxuanMathBook8Lessons,
   ...kHanlinMathBookLessons,
   ...kHanlinMathBook2Lessons,
   ...kHanlinMathBook3Lessons,
   ...kHanlinMathBook4Lessons,
   ...kHanlinMathBook5Lessons,
   ...kHanlinMathBook6Lessons,
+  ...kHanlinMathBook7Lessons,
+  ...kHanlinMathBook8Lessons,
   ...kNaniMathBookLessons,
   ...kNaniMathBook2Lessons,
   ...kNaniMathBook3Lessons,
   ...kNaniMathBook4Lessons,
   ...kNaniMathBook5Lessons,
   ...kNaniMathBook6Lessons,
+  ...kNaniMathBook7Lessons,
+  ...kNaniMathBook8Lessons,
   ...kMathCoreLessons,
 ];
 
