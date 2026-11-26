@@ -8,9 +8,9 @@
 - 📖 **學科學習**：對應學校六大領域
   - 國語、英語、數學、自然、社會、綜合活動
 - 📚 **對標 108 課綱**：內容完全以課綱為依據，不綁定任何教科書版本
-  - 國語：小一 ~ 小四（上下學期，共 27 單元）
-  - 數學：小一 ~ 小二（上下學期，共 21 單元）
-  - 其餘學科：逐步擴充中
+  - 六大領域皆涵蓋小一 ~ 小六（上下學期），App 內建共 418 單元、845 題
+  - 國語 60、英語 72、數學 71、自然 71、社會 72、綜合活動 72 單元
+  - 國語小三、小四目前各 6 單元，仍待補齊
 - 🎯 **分年級內容**：國小 1–6 年級（可切換）
 - 🧩 **互動測驗**：選擇題、填空題、看圖選答，即時回饋
 - 📖 **步驟式學習流程**：
@@ -19,7 +19,7 @@
   - **測驗**：檢驗學習成果
   - **複習**：重點回顧 + 延伸題庫混合題
 - ✨ **每日複習**：綜合學過的課程 + 延伸題庫，一天 10 題讓知識更牢固
-- 📚 **延伸題庫**：本地超過 150 題 + 後端雲端題庫 380+ 題（可持續新增）
+- 📚 **延伸題庫**：本地 289 題 + 後端雲端題庫 380+ 題（可持續新增）
 - ☁️ **雲端題庫同步**：App 啟動時自動從 Laravel 後端拉最新題目，並在 `SharedPreferences` 快取，離線也能用
 - 🎮 **學習小遊戲**：
   - 🃏 記憶翻牌 Memory Match（國語／英語／數學）
@@ -29,12 +29,17 @@
   - 用手指在九宮格畫布上描字
   - 內建分年級字庫：數字、基礎字、家人、動物、顏色、情緒
   - 淺字提示、筆刷顏色／粗細、復原與清除、語音發音
+  - 筆順挑戰：一筆一筆照虛線寫，依軌跡即時評分
 - 👥 **多帳號支援**：
   - 一台裝置可建立多位小朋友帳號
   - 每個小朋友獨立保存年級、頭像、學習進度
   - 首頁點頭像即可切換，家長頁可管理／刪除
 - 🏆 **成就系統**：學習星星、徽章、連續打卡
 - 👨‍👩‍👧 **家長模式**：查看孩子學習進度、單元完成率
+  - 雲端家長帳號註冊／登入
+  - 產生 QR Code 邀請老師綁定學生
+- 📝 **答題紀錄同步**：測驗、複習、小遊戲結果上傳後端，家長與老師後台可查看
+- 👩‍🏫 **老師後台**（Filament）：查看綁定學生的學習紀錄與進度提醒
 - 🔊 **語音朗讀**：內建 TTS，支援中英文發音
 - 🎨 **童趣 UI**：圓角、鮮明色彩、大字體、易於點擊
 
@@ -58,16 +63,27 @@ lib/
 │   ├── chinese/chinese_lessons.dart
 │   ├── math/math_lessons.dart
 │   ├── science/science_g1_lessons.dart
+│   ├── expanded_curriculum.dart  # 匯總 108 課綱擴充單元 kExpanded108Lessons
+│   ├── expanded/                 # 108 課綱擴充（1～6 年級各領域）
+│   │   ├── lesson_108_helpers.dart
+│   │   ├── chinese_upper_primary.dart
+│   │   ├── math_upper_primary.dart
+│   │   └── supplementary_domains.dart # 英語／自然／社會／綜合
 │   ├── review/review_question_pool.dart
 │   └── handwriting/          # 筆順／字庫
 │       ├── character_sets.dart
 │       └── stroke_templates.dart
 ├── providers/
-│   └── progress_provider.dart # 學習進度狀態管理
+│   ├── progress_provider.dart # 學習進度狀態管理
+│   └── parent_auth_provider.dart # 雲端家長帳號登入狀態
 ├── services/                 # 雲端 API 與快取
 │   ├── api_config.dart
 │   ├── curriculum_api.dart       # 呼叫後端 /api/v1 的 HTTP client
-│   └── remote_question_repository.dart # 遠端題庫 + SharedPreferences 快取
+│   ├── remote_question_repository.dart # 遠端題庫 + SharedPreferences 快取
+│   ├── parent_auth_api.dart      # 家長註冊／登入、學生、老師邀請
+│   ├── learning_records_api.dart # 答題紀錄 API
+│   ├── learning_record_sync.dart # 答題紀錄上傳
+│   └── stroke_matcher.dart       # 筆順軌跡評分
 ├── screens/                  # 主要畫面
 │   ├── splash_screen.dart
 │   ├── home_screen.dart
@@ -94,6 +110,7 @@ lib/
 │   └── handwriting/          # 國字手寫練習
 │       ├── handwriting_hub_screen.dart
 │       ├── handwriting_practice_screen.dart
+│       ├── stroke_order_challenge_screen.dart # 筆順挑戰
 │       └── handwriting_canvas.dart
 └── widgets/                  # 共用元件
     ├── subject_card.dart
@@ -104,6 +121,8 @@ lib/
 backend/                      # Laravel 11 + Filament 3 後端（詳 backend/README.md）
 ├── app/
 │   ├── Filament/Resources/   # 管理後台 CRUD（學科／課程／題目）
+│   ├── Filament/ParentPortal/ # 家長後台
+│   ├── Filament/Teacher/     # 老師後台（學生學習紀錄）
 │   ├── Http/Controllers/Api/V1/
 │   │   ├── Content/CurriculumController.php  # 題庫／課程 API（Content 模組）
 │   │   └── ModuleStatusController.php         # user／learning 等預留 status
@@ -140,7 +159,6 @@ flutter doctor
 
 首次在本專案執行（會產生 `android/` 和 `ios/` 資料夾）：
 ```bash
-cd /Users/kateliu/Documents/Code/child
 flutter create . --project-name kid_learn --org tw.kidlearn --platforms=ios,android
 ```
 
@@ -242,6 +260,7 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8001/api/v1
 - google_fonts（Noto Sans TC）
 - flutter_tts 語音朗讀
 - confetti 慶祝動畫
+- qr_flutter（老師邀請 QR Code）
 
 **後端（API + 管理後台）**
 - Laravel 11（PHP 8.2+）
@@ -258,9 +277,12 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8001/api/v1
 - [x] **Laravel + Filament 管理後台**（可新增／編輯題目）
 - [x] **REST API + App 端快取同步**
 - [ ] 付費機制（目前後端已預留 `is_premium` 欄位，暫不啟用）
+- [x] 老師與學生綁定、答題紀錄同步
+- [x] 手寫筆順比對（用軌跡辨識正確性）
+- [x] 六大領域 1～6 年級課程單元
 - [ ] 老師後台派作業
 - [ ] 離線下載單元
-- [ ] 手寫筆順比對（用軌跡辨識正確性）
+- [ ] 補齊國語小三、小四單元
 - [ ] 家長控管（使用時間）
 - [ ] 為更多課程補齊 objectives / keyPoints / vocabulary
 - [ ] 題庫 CSV 匯入／匯出
