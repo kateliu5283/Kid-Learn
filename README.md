@@ -7,10 +7,21 @@
 - 🏠 **首頁儀表板**：今日任務、每日一句、最近學習單元
 - 📖 **學科學習**：對應學校六大領域
   - 國語、英語、數學、自然、社會、綜合活動
-- 📚 **對標 108 課綱**：內容完全以課綱為依據，不綁定任何教科書版本
-  - 六大領域皆涵蓋小一 ~ 小六（上下學期），App 內建共 418 單元、845 題
-  - 國語 60、英語 72、數學 71、自然 71、社會 72、綜合活動 72 單元
-  - 國語小三、小四目前各 6 單元，仍待補齊
+- 📚 **對標 108 課綱 + 三大版本課本**：六大領域涵蓋小一 ~ 小六（上下學期）
+  - 國語、數學、自然、英語、社會提供 **康軒／翰林／南一** 版本單元，課程列表可切換版本（預設康軒）
+  - 綜合活動與部分課綱單元為各版本共用
+  - App 內建共 1,340 單元、29,216 題
+
+    | 學科 | 康軒 | 翰林 | 南一 | 共用 |
+    | ---- | ---: | ---: | ---: | ---: |
+    | 國語 | 148 | 147 | 149 | 53 |
+    | 數學 | 111 | 110 | 111 | 65 |
+    | 自然 | 32 | 32 | 32 | 23 |
+    | 英語 | 39 | 32 | 32 | 24 |
+    | 社會 | 37 | 35 | 32 | 24 |
+    | 綜合活動 | – | – | – | 72 |
+
+- 🖼️ **圖文教學**：每個單元有分步驟教學內容與示意插圖，並自動過濾套話、補強過短的內容
 - 🎯 **分年級內容**：國小 1–6 年級（可切換）
 - 🧩 **互動測驗**：選擇題、填空題、看圖選答，即時回饋
 - 📖 **步驟式學習流程**：
@@ -19,7 +30,7 @@
   - **測驗**：檢驗學習成果
   - **複習**：重點回顧 + 延伸題庫混合題
 - ✨ **每日複習**：綜合學過的課程 + 延伸題庫，一天 10 題讓知識更牢固
-- 📚 **延伸題庫**：本地 289 題 + 後端雲端題庫 380+ 題（可持續新增）
+- 📚 **延伸題庫**：本地 297 題 + 後端雲端題庫 380+ 題（可持續新增）
 - ☁️ **雲端題庫同步**：App 啟動時自動從 Laravel 後端拉最新題目，並在 `SharedPreferences` 快取，離線也能用
 - 🎮 **學習小遊戲**：
   - 🃏 記憶翻牌 Memory Match（國語／英語／數學）
@@ -36,9 +47,14 @@
   - 首頁點頭像即可切換，家長頁可管理／刪除
 - 🏆 **成就系統**：學習星星、徽章、連續打卡
 - 👨‍👩‍👧 **家長模式**：查看孩子學習進度、單元完成率
-  - 雲端家長帳號註冊／登入
+  - 家長閘門：進入家長頁前須通過兩步驟算式，避免孩子誤入
+  - 雲端家長帳號：註冊／登入、Email 驗證、忘記密碼、登入後改密碼
+  - 信箱未驗證前不能修改孩子資料
+  - 匯出與刪除帳號資料；多台裝置可同時登入
   - 產生 QR Code 邀請老師綁定學生
-- 📝 **答題紀錄同步**：測驗、複習、小遊戲結果上傳後端，家長與老師後台可查看
+- 📝 **學習紀錄跟著帳號走**：測驗、複習、每日複習、小遊戲成績與成就都上傳後端，換裝置也能延續
+  - 上傳失敗會先存在本機，之後自動補傳，不會重複計算
+  - 家長與老師後台可查看
 - 👩‍🏫 **老師後台**（Filament）：查看綁定學生的學習紀錄與進度提醒
 - 🔊 **語音朗讀**：內建 TTS，支援中英文發音
 - 🎨 **童趣 UI**：圓角、鮮明色彩、大字體、易於點擊
@@ -60,9 +76,18 @@ lib/
 │   ├── curriculum.dart         # 模組入口（export catalog / subjects / review）
 │   ├── subjects.dart           # 六大領域列表
 │   ├── catalog.dart            # 內嵌示範單元 + 匯總 kLessons
-│   ├── chinese/chinese_lessons.dart
-│   ├── math/math_lessons.dart
+│   ├── chinese/
+│   │   ├── chinese_lessons.dart
+│   │   ├── primer/               # 首冊（注音）：康軒／翰林／南一
+│   │   └── book1 ~ book12/       # 第 1～12 冊：hanlin_book / kangxuan_book / nani_book
+│   ├── math/
+│   │   ├── math_lessons.dart
+│   │   └── book1 ~ book12/       # 第 1～12 冊三版本 + unit_builder
+│   ├── english/nani_english.dart
+│   ├── grade3 ~ grade6/          # 3～6 年級各領域（自然／英語／社會）
 │   ├── science/science_g1_lessons.dart
+│   ├── lesson_enrich.dart        # 補強單元內容
+│   ├── quiz_size.dart            # 每單元測驗題數規則
 │   ├── expanded_curriculum.dart  # 匯總 108 課綱擴充單元 kExpanded108Lessons
 │   ├── expanded/                 # 108 課綱擴充（1～6 年級各領域）
 │   │   ├── lesson_108_helpers.dart
@@ -83,6 +108,11 @@ lib/
 │   ├── parent_auth_api.dart      # 家長註冊／登入、學生、老師邀請
 │   ├── learning_records_api.dart # 答題紀錄 API
 │   ├── learning_record_sync.dart # 答題紀錄上傳
+│   ├── learning_upload_queue.dart # 上傳失敗暫存與補傳
+│   ├── learning_progress_sync.dart # 學習進度跨裝置同步
+│   ├── lesson_teaching*.dart     # 兒童版教學內容整理
+│   ├── lesson_content_*.dart     # 課文解析、補強、品質檢查
+│   ├── topic_content_data.dart   # 各主題教學內容資料（由 tool/ 產生）
 │   └── stroke_matcher.dart       # 筆順軌跡評分
 ├── screens/                  # 主要畫面
 │   ├── splash_screen.dart
@@ -116,7 +146,14 @@ lib/
     ├── subject_card.dart
     ├── lesson_tile.dart
     ├── progress_ring.dart
-    └── kid_button.dart
+    ├── kid_button.dart
+    ├── parent_gate.dart          # 家長閘門
+    ├── lesson_teaching_view.dart # 分步驟教學畫面
+    ├── kid_visual_guide.dart     # 教學示意插圖
+    └── subject_illustration.dart # 學科卡片插圖
+
+tool/                         # 課程內容產生腳本（Python）：gen_grade4 / gen_grade56 / generate_topic_content…
+test/                         # 各冊、各年級課程與上傳流程的單元測試
 
 backend/                      # Laravel 11 + Filament 3 後端（詳 backend/README.md）
 ├── app/
@@ -141,7 +178,7 @@ docs/
 
 ### 1. 安裝 Flutter SDK
 
-請參考官方文件安裝 Flutter（>= 3.19）：
+請參考官方文件安裝 Flutter（>= 3.19，建議使用最新 stable；本專案目前以 3.50 開發）：
 <https://docs.flutter.dev/get-started/install>
 
 macOS 可使用 Homebrew：
@@ -280,9 +317,12 @@ flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8001/api/v1
 - [x] 老師與學生綁定、答題紀錄同步
 - [x] 手寫筆順比對（用軌跡辨識正確性）
 - [x] 六大領域 1～6 年級課程單元
+- [x] 康軒／翰林／南一三版本課本單元
+- [x] 家長帳號 Email 驗證、忘記密碼、匯出／刪除帳號
+- [x] 學習進度、成績與成就跨裝置同步（含失敗補傳）
 - [ ] 老師後台派作業
 - [ ] 離線下載單元
-- [ ] 補齊國語小三、小四單元
+- [ ] 綜合活動提供各版本單元
 - [ ] 家長控管（使用時間）
 - [ ] 為更多課程補齊 objectives / keyPoints / vocabulary
 - [ ] 題庫 CSV 匯入／匯出
