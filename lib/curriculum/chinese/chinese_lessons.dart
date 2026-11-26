@@ -1,318 +1,94 @@
 import '../../models/lesson.dart';
 import '../../models/question.dart';
+import 'book1/hanlin_book.dart';
+import 'book1/kangxuan_book.dart';
+import 'book1/nani_book.dart';
+import 'book2/hanlin_book.dart';
+import 'book2/kangxuan_book.dart';
+import 'book2/nani_book.dart';
+import 'book3/hanlin_book.dart';
+import 'book3/kangxuan_book.dart';
+import 'book3/nani_book.dart';
+import 'book4/hanlin_book.dart';
+import 'book4/kangxuan_book.dart';
+import 'book4/nani_book.dart';
+import 'book5/hanlin_book.dart';
+import 'book5/kangxuan_book.dart';
+import 'book5/nani_book.dart';
+import 'book6/hanlin_book.dart';
+import 'book6/kangxuan_book.dart';
+import 'book6/nani_book.dart';
+import 'book7/hanlin_book.dart';
+import 'book7/kangxuan_book.dart';
+import 'book7/nani_book.dart';
+import 'book8/hanlin_book.dart';
+import 'book8/kangxuan_book.dart';
+import 'book8/nani_book.dart';
+import 'book9/hanlin_book.dart';
+import 'book9/kangxuan_book.dart';
+import 'book9/nani_book.dart';
+import 'book10/hanlin_book.dart';
+import 'book10/kangxuan_book.dart';
+import 'book10/nani_book.dart';
+import 'book11/hanlin_book.dart';
+import 'book11/kangxuan_book.dart';
+import 'book11/nani_book.dart';
+import 'book12/hanlin_book.dart';
+import 'book12/kangxuan_book.dart';
+import 'book12/nani_book.dart';
+import 'primer/hanlin_primer.dart';
+import 'primer/kangxuan_primer.dart';
+import 'primer/nani_primer.dart';
 
-/// 國語課程（國小 1–4 年級，上下學期）
+/// 國語課程（國小 1–6 年級，上下學期）
 ///
-/// **108 課綱國語文**：低年級著重注音、識字與寫字、閱讀、寫作（口述／仿寫）；
-/// 小一／小二以下單元主題、學期分段與《十二年國教課程綱要》學習內容對應，不依特定版本教科書。
-const List<Lesson> kChineseLessons = [
-  // ======== 一年級 上學期（首冊：注音符號 + 基礎識字）========
-  Lesson(
-    id: 'cl-c-1-1-u1',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 1,
-    title: '上學了',
-    summary: '認識聲母 ㄅㄆㄇㄈ',
-    objectives: [
-      '能理解本單元課文或語料的重點，並正確朗讀',
-      '能辨識與運用相關字詞於簡單句子中',
-      '能口述或寫出一句與主題相關的完整語句',
-    ],
-    keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
-    ],
-    vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
-    ],
-    content: '新學期開始，我要上學了！\n\n先來認識第一組聲母：\nㄅ 不 ㄆ 皮 ㄇ 毛 ㄈ 飛\n\n試著跟著老師一起念，找找看生活中有哪些字是用這些聲母開頭的。',
-    estimatedMinutes: 10,
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '「爸爸」的「爸」開頭是哪個注音？',
-        options: ['ㄅ', 'ㄆ', 'ㄇ', 'ㄈ'],
-        correctIndex: 0,
-        explanation: '爸 ㄅㄚˋ，開頭是 ㄅ。',
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '下列哪一個字是 ㄇ 開頭？',
-        options: ['飛', '皮', '貓', '不'],
-        correctIndex: 2,
-        explanation: '貓 ㄇㄠ，開頭是 ㄇ。',
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u2',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 2,
-    title: '我的家',
-    summary: '認識聲母 ㄉㄊㄋㄌ',
-    objectives: [
-      '能理解本單元課文或語料的重點，並正確朗讀',
-      '能辨識與運用相關字詞於簡單句子中',
-      '能口述或寫出一句與主題相關的完整語句',
-    ],
-    keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
-    ],
-    vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
-    ],
-    content: '家是溫暖的地方。\n\nㄉ 弟 ㄊ 湯 ㄋ 奶 ㄌ 來\n\n家人：爸爸、媽媽、弟弟、姊姊。',
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '「弟弟」的「弟」用哪個聲母？',
-        options: ['ㄉ', 'ㄊ', 'ㄋ', 'ㄌ'],
-        correctIndex: 0,
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '「奶奶」的開頭是？',
-        options: ['ㄌ', 'ㄋ', 'ㄊ', 'ㄉ'],
-        correctIndex: 1,
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u3',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 3,
-    title: '動物朋友',
-    summary: '認識韻母 ㄚㄛㄜㄝ',
-    objectives: [
-      '能理解本單元課文或語料的重點，並正確朗讀',
-      '能辨識與運用相關字詞於簡單句子中',
-      '能口述或寫出一句與主題相關的完整語句',
-    ],
-    keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
-    ],
-    vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
-    ],
-    content: '動物園裡好熱鬧！\n\nㄚ 啊 ㄛ 喔 ㄜ 鵝 ㄝ 耶\n\n鴨、馬、鵝都在玩。',
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '「鴨」的韻母是？',
-        options: ['ㄚ', 'ㄛ', 'ㄜ', 'ㄝ'],
-        correctIndex: 0,
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '「哥哥」的韻母是？',
-        options: ['ㄚ', 'ㄛ', 'ㄜ', 'ㄝ'],
-        correctIndex: 2,
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u4',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 4,
-    title: '小小的我',
-    summary: '結合韻母練習：ㄞㄟㄠㄡ',
-    objectives: [
-      '能理解本單元課文或語料的重點，並正確朗讀',
-      '能辨識與運用相關字詞於簡單句子中',
-      '能口述或寫出一句與主題相關的完整語句',
-    ],
-    keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
-    ],
-    vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
-    ],
-    content: '我會自己穿衣服、自己吃飯。\n\nㄞ 愛 ㄟ 飛 ㄠ 老 ㄡ 狗\n\n「小」＝ ㄒ＋ㄧ＋ㄠˇ',
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '「老師」的「老」韻母是？',
-        options: ['ㄞ', 'ㄟ', 'ㄠ', 'ㄡ'],
-        correctIndex: 2,
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u5',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 5,
-    title: '好朋友',
-    summary: '識字：手、口、耳、目',
-    objectives: [
-      '能理解本單元課文或語料的重點，並正確朗讀',
-      '能辨識與運用相關字詞於簡單句子中',
-      '能口述或寫出一句與主題相關的完整語句',
-    ],
-    keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
-    ],
-    vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
-    ],
-    content: '我有一雙小小的手，可以寫字、畫畫。\n我有一個大大的口，可以唱歌、說話。\n我有兩個耳朵聽聲音，兩個眼睛看世界。\n\n【手】【口】【耳】【目】',
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '用來寫字的是？',
-        options: ['口', '目', '手', '耳'],
-        correctIndex: 2,
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '「目」代表身體的哪個部位？',
-        options: ['耳朵', '眼睛', '嘴巴', '手'],
-        correctIndex: 1,
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u6',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 6,
-    title: '我會寫字',
-    summary: '筆劃與寫字習慣',
-    content:
-        '寫字前，身體坐正、紙放正。\n先「看字」再「寫字」：注意筆劃是橫是豎、先寫哪一筆。\n一筆一畫慢慢寫，不急躁。\n\n學習寫字：一、工、人',
-    estimatedMinutes: 10,
-    objectives: [
-      '能說出寫字前應保持的坐姿與執筆要領',
-      '能觀察範字再仿寫簡單單字',
-    ],
-    keyPoints: [
-      '由左而右、由上而下的書寫習慣',
-      '先寫大格再寫小格，保持字距',
-    ],
-    vocabulary: [
-      VocabItem(term: '筆劃', meaning: '寫一個筆的動作', example: '一橫一豎是兩劃'),
-      VocabItem(term: '坐姿', meaning: '坐著的姿勢', example: '要抬頭坐正'),
-    ],
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '寫字前，我們應該怎麼坐？',
-        options: ['趴著寫比較快', '身體坐正、紙本放正', '站著寫比較帥', '躺著寫'],
-        correctIndex: 1,
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '「一」要怎麼寫比較常見的筆劃？',
-        options: ['一豎', '一橫', '一圈', '一點就結束'],
-        correctIndex: 1,
-      ),
-      Question(
-        id: 'q3',
-        type: QuestionType.multipleChoice,
-        prompt: '寫完字，練習冊要怎麼辦？',
-        options: ['丟在地板', '收好或交給老師', '撕掉', '藏起來'],
-        correctIndex: 1,
-      ),
-    ],
-  ),
-  Lesson(
-    id: 'cl-c-1-1-u7',
-    subjectId: 'chinese',
-    grade: 1,
-    track: CurriculumTrack.core,
-    semester: Semester.first,
-    unit: 7,
-    title: '圖畫和文字',
-    summary: '圖文閱讀的樂趣',
-    content:
-        '一本圖畫書裡有「圖畫」也有「文字」。\n我們可以先看圖，猜猜故事；\n再讀文字，確認內容。\n\n問問自己：圖中的人物在說什麼、做什麼？',
-    estimatedMinutes: 9,
-    objectives: [
-      '能說出圖畫和文字在書中的不同功能',
-      '能依圖文線索敘述簡單內容',
-    ],
-    keyPoints: [
-      '讀圖是閱讀的開始；文字幫我們讀出完整意思',
-      '讀完可以想想「我喜歡哪一段」',
-    ],
-    vocabulary: [
-      VocabItem(term: '圖畫', meaning: '用畫的圖', example: '圖畫裡的兔子'),
-      VocabItem(term: '文字', meaning: '我們寫的國字或注音', example: '書上黑色的字'),
-    ],
-    questions: [
-      Question(
-        id: 'q1',
-        type: QuestionType.multipleChoice,
-        prompt: '圖畫和文字有什麼幫助？',
-        options: [
-          '只有文字最重要',
-          '圖幫我們想像，字幫我們讀內容',
-          '圖是拿來亂畫的',
-          '沒有什麼幫助',
-        ],
-        correctIndex: 1,
-      ),
-      Question(
-        id: 'q2',
-        type: QuestionType.multipleChoice,
-        prompt: '看圖說故事時，可以問自己什麼？',
-        options: [
-          '天空有幾朵雲（亂算）',
-          '人物在說什麼、做什麼',
-          '圖的顏色一定錯的',
-          '不許開口',
-        ],
-        correctIndex: 1,
-      ),
-    ],
-  ),
+/// 一到六年級依康軒、翰林、南一的冊次編寫。
+/// 課名與生字對齊公開字表，練習短文為自編，不摘錄出版社原文。
+/// 108 課綱的核心單元仍保留，和版本課文一起列出。
+final List<Lesson> kChineseLessons = [
+  ...kKangxuanPrimerLessons,
+  ...kKangxuanBookLessons,
+  ...kKangxuanBook2Lessons,
+  ...kKangxuanBook3Lessons,
+  ...kKangxuanBook4Lessons,
+  ...kKangxuanBook5Lessons,
+  ...kKangxuanBook6Lessons,
+  ...kKangxuanBook7Lessons,
+  ...kKangxuanBook8Lessons,
+  ...kKangxuanBook9Lessons,
+  ...kKangxuanBook10Lessons,
+  ...kKangxuanBook11Lessons,
+  ...kKangxuanBook12Lessons,
+  ...kHanlinPrimerLessons,
+  ...kHanlinBookLessons,
+  ...kHanlinBook2Lessons,
+  ...kHanlinBook3Lessons,
+  ...kHanlinBook4Lessons,
+  ...kHanlinBook5Lessons,
+  ...kHanlinBook6Lessons,
+  ...kHanlinBook7Lessons,
+  ...kHanlinBook8Lessons,
+  ...kHanlinBook9Lessons,
+  ...kHanlinBook10Lessons,
+  ...kHanlinBook11Lessons,
+  ...kHanlinBook12Lessons,
+  ...kNaniPrimerLessons,
+  ...kNaniBookLessons,
+  ...kNaniBook2Lessons,
+  ...kNaniBook3Lessons,
+  ...kNaniBook4Lessons,
+  ...kNaniBook5Lessons,
+  ...kNaniBook6Lessons,
+  ...kNaniBook7Lessons,
+  ...kNaniBook8Lessons,
+  ...kNaniBook9Lessons,
+  ...kNaniBook10Lessons,
+  ...kNaniBook11Lessons,
+  ...kNaniBook12Lessons,
+  ...kChineseCoreLessons,
+];
 
+const List<Lesson> kChineseCoreLessons = [
   // ======== 一年級 下學期 ========
   Lesson(
     id: 'cl-c-1-2-u1',
@@ -486,8 +262,7 @@ const List<Lesson> kChineseLessons = [
     unit: 5,
     title: '學校的一天',
     summary: '從上學到放學',
-    content:
-        '早上，我和同學說早；\n上課專心聽講、下課和好朋友玩遊戲；\n中午，跟老師、同學吃營養午餐；\n放學前，整理書包、說再見。',
+    content: '早上，我和同學說早；\n上課專心聽講、下課和好朋友玩遊戲；\n中午，跟老師、同學吃營養午餐；\n放學前，整理書包、說再見。',
     estimatedMinutes: 10,
     objectives: [
       '能依序說出上學到放學的主要活動',
@@ -620,16 +395,24 @@ const List<Lesson> kChineseLessons = [
       '能口述或寫出一句與主題相關的完整語句',
     ],
     keyPoints: [
-      '閱讀時先掌握段落大意，再標示細節與生字',
-      '書寫時注意筆順、間架與標點',
-      '口語發表要語句完整、條理清楚',
+      '升上二年級代表長大了一歲，要更用心學習',
+      '開學日可能緊張或興奮，每種心情都正常',
+      '二年級的學姊學長可以幫助一年級的學弟妹',
     ],
     vocabulary: [
-      VocabItem(term: '課文', meaning: '共同閱讀的教材文章', example: '朗讀課文兩次'),
-      VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
-      VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
+      VocabItem(term: '升', meaning: '年級往上，例如升上二年級', example: '我升上二年級了'),
+      VocabItem(term: '暑', meaning: '暑假的暑，代表夏天長長的假期', example: '暑假過完了'),
+      VocabItem(term: '課', meaning: '上課、課堂', example: '今天第一節課是國語'),
+      VocabItem(term: '幫', meaning: '幫助別人', example: '我要幫助學弟學妹'),
     ],
-    content: '暑假過完了，我升上二年級。\n學校裡有新老師、新同學，還有新的課本。\n我要更用心學習，幫助學弟學妹。\n\n生字：升、暑、課、用、幫',
+    content: '''暑假過完了，我升上二年級。
+今天是開學日，我背著書包走進教室。教室換到新的一樓，黑板擦得亮亮的。
+
+新老師笑著說：「歡迎來到二年級！」有些同學是熟面孔，也有新轉來的同學。
+
+我升上二年級了，心裡既期待又有點緊張。我要更用心聽課，也要像學姊學長一樣，幫助一年級的學弟妹。
+
+生字：升、暑、課、幫''',
     questions: [
       Question(
         id: 'q1',
@@ -706,7 +489,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '鳥兒的家在樹上，那叫作鳥巢。\n魚兒的家在水裡，那叫作河流。\n蜜蜂住在蜂巢裡，小狗住在狗屋裡。\n每種動物都有自己舒適的家。\n\n生字：巢、流、蜂、屋、適',
+    content:
+        '鳥兒的家在樹上，那叫作鳥巢。\n魚兒的家在水裡，那叫作河流。\n蜜蜂住在蜂巢裡，小狗住在狗屋裡。\n每種動物都有自己舒適的家。\n\n生字：巢、流、蜂、屋、適',
     questions: [
       Question(
         id: 'q1',
@@ -748,7 +532,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '書是我的好朋友。\n翻開書本，我可以到山上看日出，\n到海邊聽浪花，到古時候看歷史。\n多閱讀，知識就像滾雪球，越滾越大。\n\n生字：翻、浪、歷、識、雪',
+    content:
+        '書是我的好朋友。\n翻開書本，我可以到山上看日出，\n到海邊聽浪花，到古時候看歷史。\n多閱讀，知識就像滾雪球，越滾越大。\n\n生字：翻、浪、歷、識、雪',
     questions: [
       Question(
         id: 'q1',
@@ -923,7 +708,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '藍藍的天空，白白的雲，\n綠綠的草地，紅紅的花朵。\n大自然是最棒的畫家，\n用顏色畫出美麗的世界。\n\n形容詞疊字：藍藍的、白白的、綠綠的',
+    content:
+        '藍藍的天空，白白的雲，\n綠綠的草地，紅紅的花朵。\n大自然是最棒的畫家，\n用顏色畫出美麗的世界。\n\n形容詞疊字：藍藍的、白白的、綠綠的',
     questions: [
       Question(
         id: 'q1',
@@ -1147,7 +933,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '中秋節是農曆八月十五，是團圓的日子。\n晚上，全家人圍坐一起賞月、吃月餅、吃柚子。\n月亮又大又圓，就像媽媽慈祥的臉。\n\n詞語：團圓、慈祥、柚子、月餅',
+    content:
+        '中秋節是農曆八月十五，是團圓的日子。\n晚上，全家人圍坐一起賞月、吃月餅、吃柚子。\n月亮又大又圓，就像媽媽慈祥的臉。\n\n詞語：團圓、慈祥、柚子、月餅',
     questions: [
       Question(
         id: 'q1',
@@ -1189,7 +976,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '很久以前，有一隻口渴的烏鴉，找到一個瓶子。\n瓶子裡有水，但水太少，烏鴉的嘴喝不到。\n烏鴉靈機一動，把石頭一顆顆丟進瓶子，水位慢慢升高，終於喝到水了。\n\n道理：遇到困難要動腦思考，就能找到方法。',
+    content:
+        '很久以前，有一隻口渴的烏鴉，找到一個瓶子。\n瓶子裡有水，但水太少，烏鴉的嘴喝不到。\n烏鴉靈機一動，把石頭一顆顆丟進瓶子，水位慢慢升高，終於喝到水了。\n\n道理：遇到困難要動腦思考，就能找到方法。',
     questions: [
       Question(
         id: 'q1',
@@ -1233,7 +1021,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '愛迪生小時候喜歡問問題，大家都覺得他很奇怪。\n長大後，他不怕失敗，試了一千多次，終於發明了電燈。\n他說：「天才是一分的天分加上九十九分的努力。」\n\n從愛迪生的故事我們學到：成功來自不斷的努力。',
+    content:
+        '愛迪生小時候喜歡問問題，大家都覺得他很奇怪。\n長大後，他不怕失敗，試了一千多次，終於發明了電燈。\n他說：「天才是一分的天分加上九十九分的努力。」\n\n從愛迪生的故事我們學到：成功來自不斷的努力。',
     questions: [
       Question(
         id: 'q1',
@@ -1275,7 +1064,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '今天老師帶我們參觀圖書館。\n一走進大門，書香撲鼻而來。\n書架上的書分類整齊：故事書、科學書、歷史書……\n只要用心翻閱，就能打開知識的大門。',
+    content:
+        '今天老師帶我們參觀圖書館。\n一走進大門，書香撲鼻而來。\n書架上的書分類整齊：故事書、科學書、歷史書……\n只要用心翻閱，就能打開知識的大門。',
     questions: [
       Question(
         id: 'q1',
@@ -1311,7 +1101,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '夏天，蟋蟀每天唱歌玩耍，螞蟻努力搬運食物。\n冬天來了，蟋蟀沒東西吃，又冷又餓；\n螞蟻家裡溫暖，糧食也充足。\n\n教訓：今天的努力，是為了明天的生活。',
+    content:
+        '夏天，蟋蟀每天唱歌玩耍，螞蟻努力搬運食物。\n冬天來了，蟋蟀沒東西吃，又冷又餓；\n螞蟻家裡溫暖，糧食也充足。\n\n教訓：今天的努力，是為了明天的生活。',
     questions: [
       Question(
         id: 'q1',
@@ -1348,7 +1139,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '台灣雖小，卻擁有高山、平原、海岸、溫泉等豐富地景。\n北部繁華、中部熱情、南部樸實、東部純淨。\n每個地方都有獨特的風土民情。\n\n修辭重點：排比句「北部繁華、中部熱情、南部樸實、東部純淨。」',
+    content:
+        '台灣雖小，卻擁有高山、平原、海岸、溫泉等豐富地景。\n北部繁華、中部熱情、南部樸實、東部純淨。\n每個地方都有獨特的風土民情。\n\n修辭重點：排比句「北部繁華、中部熱情、南部樸實、東部純淨。」',
     questions: [
       Question(
         id: 'q1',
@@ -1391,7 +1183,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '達爾文花了五年環遊世界，仔細觀察不同島嶼上的動物，\n才寫出《物種起源》。\n\n科學家的成就，來自三件事：\n① 好奇心　② 持續觀察　③ 勇於求證',
+    content:
+        '達爾文花了五年環遊世界，仔細觀察不同島嶼上的動物，\n才寫出《物種起源》。\n\n科學家的成就，來自三件事：\n① 好奇心　② 持續觀察　③ 勇於求證',
     questions: [
       Question(
         id: 'q1',
@@ -1433,7 +1226,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '古時候有個人叫季布，答應別人的事一定做到。\n有句話說：「得黃金百斤，不如得季布一諾。」\n意思是：得到一百斤黃金，還不如季布一句承諾值錢。\n\n誠實和守信，比金錢更珍貴。',
+    content:
+        '古時候有個人叫季布，答應別人的事一定做到。\n有句話說：「得黃金百斤，不如得季布一諾。」\n意思是：得到一百斤黃金，還不如季布一句承諾值錢。\n\n誠實和守信，比金錢更珍貴。',
     questions: [
       Question(
         id: 'q1',
@@ -1470,7 +1264,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '地球只有一個，我們要好好愛護它。\n日常生活中可以做：\n• 隨手關燈、關水龍頭\n• 自備購物袋、水壺\n• 垃圾分類、資源回收\n• 節能減碳、多搭大眾運輸\n\n每個小動作，都在為地球減少一分負擔。',
+    content:
+        '地球只有一個，我們要好好愛護它。\n日常生活中可以做：\n• 隨手關燈、關水龍頭\n• 自備購物袋、水壺\n• 垃圾分類、資源回收\n• 節能減碳、多搭大眾運輸\n\n每個小動作，都在為地球減少一分負擔。',
     questions: [
       Question(
         id: 'q1',
@@ -1512,7 +1307,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '巴黎的鐵塔高聳入雲，東京的櫻花嬌豔綻放，\n紐約的高樓比鄰而立，埃及的金字塔神祕古老。\n\n透過閱讀和旅行，我們能開闊視野、尊重不同文化。',
+    content:
+        '巴黎的鐵塔高聳入雲，東京的櫻花嬌豔綻放，\n紐約的高樓比鄰而立，埃及的金字塔神祕古老。\n\n透過閱讀和旅行，我們能開闊視野、尊重不同文化。',
     questions: [
       Question(
         id: 'q1',
@@ -1554,7 +1350,8 @@ const List<Lesson> kChineseLessons = [
       VocabItem(term: '段落', meaning: '依意思分段的文章單位', example: '第一段寫景物'),
       VocabItem(term: '語感', meaning: '對語句是否通順的敏銳度', example: '大聲朗讀培養語感'),
     ],
-    content: '媽媽的手，不是細嫩柔軟的手，\n而是一雙粗糙、布滿皺紋的手。\n那雙手為我煮飯、洗衣、縫補衣裳，\n每一條皺紋，都是愛的痕跡。\n\n修辭：運用對比（不是…而是…）突顯主題。',
+    content:
+        '媽媽的手，不是細嫩柔軟的手，\n而是一雙粗糙、布滿皺紋的手。\n那雙手為我煮飯、洗衣、縫補衣裳，\n每一條皺紋，都是愛的痕跡。\n\n修辭：運用對比（不是…而是…）突顯主題。',
     questions: [
       Question(
         id: 'q1',

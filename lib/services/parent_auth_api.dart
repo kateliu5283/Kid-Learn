@@ -10,19 +10,27 @@ class ParentUser {
     required this.name,
     required this.email,
     required this.role,
+    this.emailVerified = false,
   });
 
   final int id;
   final String name;
   final String email;
   final String role;
+  final bool emailVerified;
 
   factory ParentUser.fromJson(Map<String, dynamic> json) {
+    final verifiedFlag = json['email_verified'];
+    final verifiedAt = json['email_verified_at'];
+    final verified = verifiedFlag is bool
+        ? verifiedFlag
+        : (verifiedAt != null && verifiedAt.toString().isNotEmpty);
     return ParentUser(
       id: (json['id'] as num).toInt(),
       name: json['name'] as String,
       email: json['email'] as String,
       role: json['role'] as String,
+      emailVerified: verified,
     );
   }
 }
@@ -68,6 +76,14 @@ class ParentAuthException implements Exception {
   String toString() => message;
 }
 
+/// 教師邀請 QR。連結 24 小時內有效，成功加入後即作廢。
+class TeacherInviteLink {
+  const TeacherInviteLink({required this.url, this.expiresAt});
+
+  final String url;
+  final DateTime? expiresAt;
+}
+
 /// App 家長帳號 API（對應 Laravel `POST /api/v1/user/*`）。
 class ParentAuthApi {
   ParentAuthApi({http.Client? client, String? baseUrl})
@@ -96,6 +112,8 @@ class ParentAuthApi {
     required String password,
     required String passwordConfirmation,
     List<Map<String, dynamic>>? students,
+    String? deviceId,
+    String? deviceLabel,
   }) async {
     final body = <String, dynamic>{
       'name': name,
@@ -103,6 +121,7 @@ class ParentAuthApi {
       'password': password,
       'password_confirmation': passwordConfirmation,
     };
+    _putDevice(body, deviceId, deviceLabel);
     if (students != null && students.isNotEmpty) {
       body['students'] = students;
     }
@@ -119,15 +138,19 @@ class ParentAuthApi {
   Future<ParentAuthResult> login({
     required String email,
     required String password,
+    String? deviceId,
+    String? deviceLabel,
   }) async {
+    final body = <String, dynamic>{
+      'email': email,
+      'password': password,
+    };
+    _putDevice(body, deviceId, deviceLabel);
     final res = await _client
         .post(
           _u('/user/login'),
           headers: _headers(null),
-          body: jsonEncode({
-            'email': email,
-            'password': password,
-          }),
+          body: jsonEncode(body),
         )
         .timeout(ApiConfig.timeout);
     return _parseAuthResponse(res);
@@ -173,6 +196,18 @@ class ParentAuthApi {
       }
       throw ParentAuthException('資料驗證失敗');
     }
+    if (res.statusCode == 403) {
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(res.body);
+      } catch (_) {
+        throw ParentAuthException('無權限新增學生');
+      }
+      if (decoded is Map && decoded['code'] == 'email_unverified') {
+        throw ParentAuthException('請先完成 Email 驗證後再同步孩子。');
+      }
+      throw ParentAuthException('無權限新增學生');
+    }
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ParentAuthException('無法新增學生（${res.statusCode}）');
     }
@@ -206,7 +241,7 @@ class ParentAuthApi {
   }
 
   /// 取得讓教師掃描加入的邀請網址（QR 內容）。`regenerate: true` 會作廢舊 QR。
-  Future<String> teacherInviteJoinUrl(
+  Future<TeacherInviteLink> teacherInviteJoinUrl(
     String token, {
     required int studentId,
     bool regenerate = false,
@@ -223,6 +258,20 @@ class ParentAuthApi {
     if (res.statusCode == 401) {
       throw ParentAuthException('登入已過期，請重新登入。');
     }
+    if (res.statusCode == 403) {
+      try {
+        final body = jsonDecode(res.body);
+        if (body is Map && body['code'] == 'email_unverified') {
+          throw ParentAuthException('請先完成 Email 驗證後再產生邀請。');
+        }
+        if (body is Map && body['message'] is String) {
+          throw ParentAuthException(body['message'] as String);
+        }
+      } catch (e) {
+        if (e is ParentAuthException) rethrow;
+      }
+      throw ParentAuthException('無權限產生邀請連結');
+    }
     if (res.statusCode == 422 && jsonDecode(res.body) is Map<String, dynamic>) {
       final body = jsonDecode(res.body) as Map<String, dynamic>;
       throw ParentAuthException(_firstValidationMessage(body) ?? '資料驗證失敗');
@@ -236,7 +285,33 @@ class ParentAuthApi {
     if (url == null || url.isEmpty) {
       throw ParentAuthException('回應缺少 join_url');
     }
-    return url;
+    final rawExpiry = data?['expires_at'] as String?;
+    return TeacherInviteLink(
+      url: url,
+      expiresAt: rawExpiry == null ? null : DateTime.tryParse(rawExpiry),
+    );
+  }
+
+  /// 撤銷其他裝置的 App 登入，回傳被登出的數量。這台裝置保持登入。
+  Future<int> logoutOtherDevices(String token) async {
+    final res = await _client
+        .post(
+          _u('/user/sessions/logout-others'),
+          headers: _headers(token),
+          body: jsonEncode(<String, dynamic>{}),
+        )
+        .timeout(ApiConfig.timeout);
+    if (res.statusCode == 401) {
+      throw ParentAuthException('登入已過期，請重新登入。');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('無法登出其他裝置（${res.statusCode}）');
+    }
+    final decoded = jsonDecode(res.body);
+    if (decoded is Map && decoded['revoked'] is num) {
+      return (decoded['revoked'] as num).toInt();
+    }
+    return 0;
   }
 
   Future<void> logout(String token) async {
@@ -268,6 +343,132 @@ class ParentAuthApi {
     final data = body['data'] as Map<String, dynamic>;
     final u = data['user'] as Map<String, dynamic>;
     return ParentUser.fromJson(u);
+  }
+
+  /// 寄出重設密碼信。不論 Email 是否存在，成功時都回同一句說明。
+  Future<String> requestPasswordReset(String email) async {
+    final res = await _client
+        .post(
+          _u('/user/forgot-password'),
+          headers: _headers(null),
+          body: jsonEncode({'email': email}),
+        )
+        .timeout(ApiConfig.timeout);
+    return _readMessage(res, fallback: '若此 Email 已註冊，請至信箱重設密碼。');
+  }
+
+  /// 匯出家長、孩子與學習紀錄的 JSON 原文。
+  Future<String> exportAccount(String token) async {
+    final res = await _client
+        .get(
+          _u('/user/export'),
+          headers: _headers(token),
+        )
+        .timeout(const Duration(seconds: 20));
+    if (res.statusCode == 401) {
+      throw ParentAuthException('登入已過期，請重新登入。');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('無法匯出資料（${res.statusCode}）');
+    }
+    return res.body;
+  }
+
+  /// 已登入時更換密碼。這台裝置保持登入。
+  Future<void> changePassword(
+    String token, {
+    required String currentPassword,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    final res = await _client
+        .put(
+          _u('/user/password'),
+          headers: _headers(token),
+          body: jsonEncode({
+            'current_password': currentPassword,
+            'password': password,
+            'password_confirmation': passwordConfirmation,
+          }),
+        )
+        .timeout(ApiConfig.timeout);
+    if (res.statusCode == 401) {
+      throw ParentAuthException('登入已過期，請重新登入。');
+    }
+    if (res.statusCode == 429) {
+      throw ParentAuthException(_messageFromBody(res.body) ?? '嘗試次數過多，請稍後再試。');
+    }
+    if (res.statusCode == 422) {
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(res.body);
+      } catch (_) {
+        throw ParentAuthException('無法更新密碼。');
+      }
+      if (decoded is Map<String, dynamic>) {
+        throw ParentAuthException(_firstValidationMessage(decoded) ?? '無法更新密碼。');
+      }
+      throw ParentAuthException('無法更新密碼。');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('無法更新密碼（${res.statusCode}）');
+    }
+  }
+
+  /// 以目前密碼刪除雲端家長帳號。
+  Future<void> deleteAccount(String token, {required String password}) async {
+    final res = await _client
+        .delete(
+          _u('/user/account'),
+          headers: _headers(token),
+          body: jsonEncode({'password': password}),
+        )
+        .timeout(ApiConfig.timeout);
+    if (res.statusCode == 401) {
+      throw ParentAuthException('登入已過期，請重新登入。');
+    }
+    if (res.statusCode == 429) {
+      throw ParentAuthException(_messageFromBody(res.body) ?? '嘗試次數過多，請稍後再試。');
+    }
+    if (res.statusCode == 422) {
+      dynamic decoded;
+      try {
+        decoded = jsonDecode(res.body);
+      } catch (_) {
+        throw ParentAuthException('密碼不正確。');
+      }
+      if (decoded is Map<String, dynamic>) {
+        throw ParentAuthException(_firstValidationMessage(decoded) ?? '密碼不正確。');
+      }
+      throw ParentAuthException('密碼不正確。');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('無法刪除帳號（${res.statusCode}）');
+    }
+  }
+
+  Future<void> resendVerificationEmail(String token) async {
+    final res = await _client
+        .post(
+          _u('/user/email/resend'),
+          headers: _headers(token),
+        )
+        .timeout(ApiConfig.timeout);
+    if (res.statusCode == 401) {
+      throw ParentAuthException('登入已過期，請重新登入。');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('無法重寄驗證信（${res.statusCode}）');
+    }
+  }
+
+  void _putDevice(Map<String, dynamic> body, String? deviceId, String? deviceLabel) {
+    if (deviceId != null && deviceId.isNotEmpty) {
+      body['device_id'] = deviceId;
+    }
+    if (deviceLabel != null && deviceLabel.isNotEmpty) {
+      body['device_label'] = deviceLabel;
+    }
   }
 
   ParentAuthResult _parseAuthResponse(http.Response res) {
@@ -324,6 +525,41 @@ class ParentAuthApi {
     return raw
         .map((e) => CloudStudent.fromJson(e as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<String> _readMessage(http.Response res, {required String fallback}) async {
+    if (res.statusCode == 429) {
+      throw ParentAuthException(_messageFromBody(res.body) ?? '嘗試次數過多，請稍後再試。');
+    }
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(res.body);
+    } catch (_) {
+      if (res.statusCode < 200 || res.statusCode >= 300) {
+        throw ParentAuthException('請求失敗（${res.statusCode}）');
+      }
+      return fallback;
+    }
+    if (res.statusCode == 422 && decoded is Map<String, dynamic>) {
+      throw ParentAuthException(_firstValidationMessage(decoded) ?? '資料驗證失敗');
+    }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw ParentAuthException('請求失敗（${res.statusCode}）');
+    }
+    if (decoded is Map && decoded['message'] is String) {
+      return decoded['message'] as String;
+    }
+    return fallback;
+  }
+
+  String? _messageFromBody(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map && decoded['message'] is String) {
+        return decoded['message'] as String;
+      }
+    } catch (_) {}
+    return null;
   }
 
   String? _firstValidationMessage(Map<String, dynamic> body) {

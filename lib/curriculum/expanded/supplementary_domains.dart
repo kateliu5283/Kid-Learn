@@ -1,17 +1,21 @@
 import '../../models/lesson.dart';
+import '../../services/topic_content_data.dart';
+import 'english_quiz.dart';
 import 'lesson_108_helpers.dart';
 
-/// 英語、自然（二～六年級）、社會、綜合：國小 1～6 年級、每學期 6 單元，對應 108 課綱常見主題軸（不依特定版本教科書）。
+/// 英語、自然、社會、綜合。三到六年級的英語、自然、社會改由版本單元提供；綜合仍依 108 課綱主題。
 List<Lesson> buildSupplementaryDomainLessons() {
   final out = <Lesson>[];
   for (var g = 1; g <= 6; g++) {
+    if (g >= 3) continue;
     out.addAll(_englishForGrade(g));
   }
   for (var g = 2; g <= 6; g++) {
+    if (g >= 3) continue;
     out.addAll(_scienceForGrade(g));
   }
   for (var g = 1; g <= 6; g++) {
-    out.addAll(_socialForGrade(g));
+    if (g < 3) out.addAll(_socialForGrade(g));
     out.addAll(_lifeForGrade(g));
   }
   return out;
@@ -22,40 +26,6 @@ String _semContentIntro(int grade, Semester sem, String focus) {
   return '國小 $grade 年級 $s：$focus\n\n'
       '本單元對齊《十二年國民基本教育課程綱要》之學習重點，著重理解與生活應用；'
       '實際用語可能因學校選用之教材版本而略有差異。';
-}
-
-({List<String> objectives, List<String> keyPoints, List<VocabItem> vocabulary})
-    _supLearningFocus({
-  required String subjectId,
-  required int grade,
-  required Semester semester,
-  required String title,
-}) {
-  final semLabel = semester == Semester.first ? '上學期' : '下學期';
-  final domain = switch (subjectId) {
-    'english' => '英語文',
-    'science' => '自然科學',
-    'social' => '社會',
-    'life' => '綜合活動',
-    _ => '學習領域',
-  };
-  return (
-    objectives: [
-      '能說明「$title」與生活或社會情境的關聯',
-      '能運用本單元關鍵詞彙完成課堂任務或簡易探究',
-      '能與他人合作、聆聽意見並調整自己的學習策略',
-    ],
-    keyPoints: [
-      '對應國小 $grade 年級 $semLabel · $domain 之學習重點',
-      '善用圖表、實例、討論與反思深化理解',
-      '完成學習單或學習日誌有助統整概念',
-    ],
-    vocabulary: [
-      VocabItem(term: title, meaning: '本單元探究主題', example: '對照課本目標'),
-      VocabItem(term: domain, meaning: '課程領域名稱', example: '呼應 108 課綱素養導向'),
-      VocabItem(term: '探究', meaning: '觀察、提問、蒐集資料並歸納', example: '小組討論後發表'),
-    ],
-  );
 }
 
 List<Lesson> _unitsFromTitles({
@@ -70,14 +40,30 @@ List<Lesson> _unitsFromTitles({
     final semNum = sem == Semester.first ? 1 : 2;
     final id = '$idPrefix-$grade-$semNum-$unit';
     final focus = title;
-    final content = _semContentIntro(grade, sem, focus) +
-        (extraLine?.call(grade, sem, unit, title) ?? '');
-    final okv = _supLearningFocus(
-      subjectId: subjectId,
-      grade: grade,
-      semester: sem,
-      title: title,
-    );
+    final bundle = TopicContentData.forId(id);
+    final vocabulary = bundle?.vocabulary ?? const [];
+    final content = bundle?.content ??
+        (_semContentIntro(grade, sem, focus) +
+            (extraLine?.call(grade, sem, unit, title) ?? ''));
+    final keys = bundle?.keyPoints ?? const <String>[];
+    final objectives = keys.length >= 2
+        ? <String>[
+            '能說出「$title」的重點：${keys[0]}',
+            '能做到或舉例：${keys[1]}',
+            if (keys.length > 2) '能記得：${keys[2]}',
+          ]
+        : <String>[
+            '能用自己的話說出「$title」在講什麼',
+            '能舉一個生活中的例子',
+            '能完成本課練習',
+          ];
+    final questions = subjectId == 'english'
+        ? englishQuizForUnit(
+            lessonId: id,
+            title: title,
+            vocabulary: vocabulary,
+          )
+        : null;
     return lesson108Core(
       id: id,
       subjectId: subjectId,
@@ -85,45 +71,130 @@ List<Lesson> _unitsFromTitles({
       semester: sem,
       unit: unit,
       title: title,
-      summary: '國小 $grade 年級「$title」之概念與應用。',
+      summary: '學會「$title」，並能在生活裡用一次。',
       content: content,
-      objectives: okv.objectives,
-      keyPoints: okv.keyPoints,
-      vocabulary: okv.vocabulary,
+      objectives: objectives,
+      keyPoints: bundle?.keyPoints ?? const [],
+      vocabulary: vocabulary,
+      questions: questions,
     );
   }
 
   return [
-      for (var i = 0; i < sem1.length; i++) one(Semester.first, i + 1, sem1[i]),
-      for (var i = 0; i < sem2.length; i++) one(Semester.second, i + 1, sem2[i]),
+    for (var i = 0; i < sem1.length; i++) one(Semester.first, i + 1, sem1[i]),
+    for (var i = 0; i < sem2.length; i++) one(Semester.second, i + 1, sem2[i]),
   ];
 }
 
 List<Lesson> _englishForGrade(int g) {
   final tables = <int, List<List<String>>>{
     1: [
-      ['Hello 與問候', '字母 Aa–Mm', '字母 Nn–Zz', '數字 1–10', 'Colors 顏色', 'Classroom 教室'],
-      ['Family 家人', 'Body 身體', 'Animals 動物', 'Food 食物', 'Weather 天氣', 'Fun Songs 歌謠'],
+      [
+        'Hello 與問候',
+        '字母 Aa–Mm',
+        '字母 Nn–Zz',
+        '數字 1–10',
+        'Colors 顏色',
+        'Classroom 教室'
+      ],
+      [
+        'Family 家人',
+        'Body 身體',
+        'Animals 動物',
+        'Food 食物',
+        'Weather 天氣',
+        'Fun Songs 歌謠'
+      ],
     ],
     2: [
-      ['School Life 學校生活', 'Toys & Play 玩具', 'Clothes 服飾', 'Transportation 交通', 'Places 地點', 'Time 時間'],
-      ['Hobbies 嗜好', 'Shopping 購物', 'Health 健康', 'Festivals 節慶', 'Nature 自然', 'Project 綜合活動'],
+      [
+        'School Life 學校生活',
+        'Toys & Play 玩具',
+        'Clothes 服飾',
+        'Transportation 交通',
+        'Places 地點',
+        'Time 時間'
+      ],
+      [
+        'Hobbies 嗜好',
+        'Shopping 購物',
+        'Health 健康',
+        'Festivals 節慶',
+        'Nature 自然',
+        'Project 綜合活動'
+      ],
     ],
     3: [
-      ['About Me 自我介紹', 'Daily Routine 一天生活', 'Months & Dates 月日', 'Weather & Seasons 季節', 'Countries 國家', 'Maps 地圖'],
-      ['Past Tense 過去式（入門）', 'Future Plans 計畫', 'Jobs 職業', 'Rules 規則', 'Stories 故事', 'Review 複習'],
+      [
+        'About Me 自我介紹',
+        'Daily Routine 一天生活',
+        'Months & Dates 月日',
+        'Weather & Seasons 季節',
+        'Countries 國家',
+        'Maps 地圖'
+      ],
+      [
+        'Past Tense 過去式（入門）',
+        'Future Plans 計畫',
+        'Jobs 職業',
+        'Rules 規則',
+        'Stories 故事',
+        'Review 複習'
+      ],
     ],
     4: [
-      ['Asking for Help 請求協助', 'Comparisons 比較', 'Directions 方向', 'Phone English 電話用語', 'Email 寫信', 'Table Manners 餐桌'],
-      ['Environment 環境', 'Recycling 回收', 'Energy 能源', 'Safety 安全', 'Camping 露營', 'Presentation 口說'],
+      [
+        'Asking for Help 請求協助',
+        'Comparisons 比較',
+        'Directions 方向',
+        'Phone English 電話用語',
+        'Email 寫信',
+        'Table Manners 餐桌'
+      ],
+      [
+        'Environment 環境',
+        'Recycling 回收',
+        'Energy 能源',
+        'Safety 安全',
+        'Camping 露營',
+        'Presentation 口說'
+      ],
     ],
     5: [
-      ['Travel Plans 旅遊', 'Airport 機場', 'Hotel 飯店', 'Museum 博物館', 'Culture 文化', 'Customs 禮儀'],
-      ['News 新聞入門', 'Opinions 表達意見', 'Charts 圖表', 'Interview 訪問', 'Poster 海報', 'Show & Tell'],
+      [
+        'Travel Plans 旅遊',
+        'Airport 機場',
+        'Hotel 飯店',
+        'Museum 博物館',
+        'Culture 文化',
+        'Customs 禮儀'
+      ],
+      [
+        'News 新聞入門',
+        'Opinions 表達意見',
+        'Charts 圖表',
+        'Interview 訪問',
+        'Poster 海報',
+        'Show & Tell'
+      ],
     ],
     6: [
-      ['World Issues 全球議題', 'Volunteer 志工', 'Careers 生涯', 'STEM Words 科技詞彙', 'Debate 討論', 'Graduation 祝福'],
-      ['Review 綜合複習', 'Reading Strategy 閱讀策略', 'Writing Process 寫作流程', 'Listening Tips 聽力', 'Speaking Tips 口說', 'Portfolio 學習檔案'],
+      [
+        'World Issues 全球議題',
+        'Volunteer 志工',
+        'Careers 生涯',
+        'STEM Words 科技詞彙',
+        'Debate 討論',
+        'Graduation 祝福'
+      ],
+      [
+        'Review 綜合複習',
+        'Reading Strategy 閱讀策略',
+        'Writing Process 寫作流程',
+        'Listening Tips 聽力',
+        'Speaking Tips 口說',
+        'Portfolio 學習檔案'
+      ],
     ],
   };
   final t = tables[g]!;

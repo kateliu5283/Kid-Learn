@@ -1,19 +1,31 @@
 import '../models/lesson.dart';
 import 'chinese/chinese_lessons.dart';
 import 'math/math_lessons.dart';
+import 'lesson_enrich.dart';
+import 'quiz_size.dart';
 import 'science/science_g1_lessons.dart';
 import 'expanded_curriculum.dart';
 
-/// 全冊課程單元彙整：國語（1～4 年完整單元）、數學（1～2 年完整單元）、自然（小一完整單元），
-/// 以及依 108 課綱補齊之擴充單元（英語、社會、綜合 1～6 年；自然 2～6 年；數學 3～6 年；國語 5～6 年；每學期 6 單元）。
+/// 全冊課程單元彙整：國語、數學、自然、社會（1～6 年含三版本單元；自然另有小一），
+/// 英語為三到六年級的康軒、翰林、南一單元，以及依 108 課綱保留的核心與綜合單元。
+/// 題數少於 20 的單元會在這裡補滿，版本課原本已有 20 到 24 題則保持不變。
 final List<Lesson> kLessons = [
   ...kScienceG1Lessons,
   ...kChineseLessons,
   ...kMathLessons,
   ...kExpanded108Lessons,
-];
+].map(enrichStoredLesson).map(withAtLeast20Questions).toList();
 
-/// 取得目前所有可用的課綱主題軸（依學科 + 年級 過濾）
+/// 有版本課時，列表只顯示選中的版本，不再把課綱短課排在旁邊。
+List<Lesson> lessonsForPublisherView(
+  List<Lesson> lessons,
+  TextbookPublisher? publisher,
+) {
+  final hasPublisher = lessons.any((lesson) => lesson.publisher != null);
+  if (!hasPublisher || publisher == null) return lessons;
+  return lessons.where((lesson) => lesson.publisher == publisher).toList();
+}
+
 List<CurriculumTrack> tracksFor({String? subjectId, int? grade}) {
   final set = <CurriculumTrack>{};
   for (final l in kLessons) {

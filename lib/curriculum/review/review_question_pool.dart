@@ -1,4 +1,5 @@
 import '../../models/question.dart';
+import 'review_bank.dart';
 
 /// 延伸題庫 – 按學科×年級分類，對照 108 課綱 1–2 年級內容設計。
 /// 用於「複習」和「每日複習」功能，
@@ -820,6 +821,70 @@ const Map<String, List<Question>> kReviewPool = {
   // ============ 國語 一年級 ============
   'chinese-1': [
     Question(
+      id: 'rp-c1-primer-01',
+      type: QuestionType.multipleChoice,
+      prompt: '「爸」的聲母是？',
+      options: ['ㄅ', 'ㄆ', 'ㄇ', 'ㄉ'],
+      correctIndex: 0,
+      explanation: '爸是 ㄅㄚˋ，聲母是 ㄅ。',
+    ),
+    Question(
+      id: 'rp-c1-primer-02',
+      type: QuestionType.multipleChoice,
+      prompt: '第四聲的聲音最像哪一種？',
+      options: ['高高平平', '往上揚', '先降再揚', '快快降下'],
+      correctIndex: 3,
+      explanation: '四聲又短又降，例如 ㄚˋ。',
+    ),
+    Question(
+      id: 'rp-c1-primer-03',
+      type: QuestionType.multipleChoice,
+      prompt: '「是」和「四」，聲母哪個對？',
+      options: ['是 ㄕ、四 ㄙ', '兩個都是 ㄕ', '兩個都是 ㄙ', '是 ㄙ、四 ㄕ'],
+      correctIndex: 0,
+      explanation: '是 ㄕˋ 翹舌，四 ㄙˋ 平舌。',
+    ),
+    Question(
+      id: 'rp-c1-primer-04',
+      type: QuestionType.multipleChoice,
+      prompt: '「我」的注音是？',
+      options: ['ㄛˇ', 'ㄨˇ', 'ㄨㄛˇ', 'ㄜˇ'],
+      correctIndex: 2,
+      explanation: '我是 ㄨㄛˇ，不要漏掉 ㄨ。',
+    ),
+    Question(
+      id: 'rp-c1-primer-05',
+      type: QuestionType.multipleChoice,
+      prompt: '「安」和「晚」差在哪裡？',
+      options: ['晚多了介音 ㄨ', '安多了 ㄩ', '兩個注音一樣', '晚沒有韻母'],
+      correctIndex: 0,
+      explanation: '安是 ㄢ，晚是 ㄨㄢˇ。',
+    ),
+    Question(
+      id: 'rp-c1-primer-06',
+      type: QuestionType.multipleChoice,
+      prompt: '數小鳥時，哪一句完整？',
+      options: ['一鳥', '一隻鳥', '鳥隻', '只說一'],
+      correctIndex: 1,
+      explanation: '數字、量詞、東西要一起說。',
+    ),
+    Question(
+      id: 'rp-c1-primer-07',
+      type: QuestionType.multipleChoice,
+      prompt: '「你」和「來」的聲母？',
+      options: ['你 ㄋ、來 ㄌ', '兩個都是 ㄋ', '兩個都是 ㄌ', '你 ㄌ、來 ㄋ'],
+      correctIndex: 0,
+      explanation: '你 ㄋㄧˇ，來 ㄌㄞˊ。',
+    ),
+    Question(
+      id: 'rp-c1-primer-08',
+      type: QuestionType.multipleChoice,
+      prompt: '兩個第三聲連在一起，前面一個常常？',
+      options: ['不用讀', '變得像第二聲', '變成輕聲消失', '一定讀第四聲'],
+      correctIndex: 1,
+      explanation: '例如「你好」，前面的三聲常接近二聲。',
+    ),
+    Question(
       id: 'rp-c1-01',
       type: QuestionType.multipleChoice,
       prompt: '「ㄓㄨㄛ」是哪一個字的注音？',
@@ -829,9 +894,10 @@ const Map<String, List<Question>> kReviewPool = {
     Question(
       id: 'rp-c1-02',
       type: QuestionType.multipleChoice,
-      prompt: '「我」的注音是？',
-      options: ['ㄨㄛˇ', 'ㄨㄚˇ', 'ㄨˇ', 'ㄛˇ'],
+      prompt: '「你」的注音是？',
+      options: ['ㄋㄧˇ', 'ㄋㄩˇ', 'ㄌㄧˇ', 'ㄐㄧˇ'],
       correctIndex: 0,
+      explanation: '你是 ㄋㄧˇ。',
     ),
     Question(
       id: 'rp-c1-03',
@@ -1672,12 +1738,7 @@ const Map<String, List<Question>> kReviewPool = {
       id: 'rp-c3-01',
       type: QuestionType.multipleChoice,
       prompt: '「溫故知新」的意思是?',
-      options: [
-        '做新的事',
-        '複習舊的學到新的',
-        '忘掉過去',
-        '結交新朋友'
-      ],
+      options: ['做新的事', '複習舊的學到新的', '忘掉過去', '結交新朋友'],
       correctIndex: 1,
     ),
     Question(
@@ -1719,12 +1780,7 @@ const Map<String, List<Question>> kReviewPool = {
       id: 'rp-c3-07',
       type: QuestionType.multipleChoice,
       prompt: '下面哪個是問句？',
-      options: [
-        '我吃飯了。',
-        '今天天氣真好！',
-        '你吃飯了嗎？',
-        '請坐下。'
-      ],
+      options: ['我吃飯了。', '今天天氣真好！', '你吃飯了嗎？', '請坐下。'],
       correctIndex: 2,
     ),
     Question(
@@ -1889,12 +1945,7 @@ const Map<String, List<Question>> kReviewPool = {
       id: 'rp-c4-15',
       type: QuestionType.multipleChoice,
       prompt: '「百聞不如一見」的意思?',
-      options: [
-        '聽到很多次',
-        '親眼看到才真實',
-        '不用看',
-        '看一百次'
-      ],
+      options: ['聽到很多次', '親眼看到才真實', '不用看', '看一百次'],
       correctIndex: 1,
     ),
   ],
@@ -2336,29 +2387,57 @@ const Map<String, List<Question>> kReviewPool = {
   ],
 };
 
-/// 取得學科×年級的延伸題庫；若該年級沒有，會回退到最接近的年級。
-List<Question> getReviewPool(String subjectId, int grade) {
-  final exact = kReviewPool[_key(subjectId, grade)];
-  if (exact != null) return exact;
+final Map<String, List<Question>> _reviewPoolCache = {};
 
-  // 找同學科最接近的年級
-  int? bestGrade;
-  int bestDist = 999;
-  for (final k in kReviewPool.keys) {
-    final parts = k.split('-');
-    if (parts.length != 2) continue;
-    final sid = parts[0];
-    final g = int.tryParse(parts[1]) ?? -1;
-    if (sid == subjectId) {
-      final d = (g - grade).abs();
-      if (d < bestDist) {
-        bestDist = d;
-        bestGrade = g;
-      }
+/// 取得學科×年級的延伸題庫。
+/// 原本不足 20 題、或該年級還沒有題庫時，改從該年級各課的重點再出一批問法不同的題。
+List<Question> getReviewPool(String subjectId, int grade) {
+  final cacheKey = _key(subjectId, grade);
+  final cached = _reviewPoolCache[cacheKey];
+  if (cached != null) return cached;
+
+  final exact = kReviewPool[cacheKey];
+  if (exact != null && exact.length >= 20) {
+    final ready = _withExplanations(exact);
+    _reviewPoolCache[cacheKey] = ready;
+    return ready;
+  }
+
+  final seen = <String>{...?exact?.map((q) => q.prompt)};
+  final out = <Question>[...?exact];
+  for (final question in reviewBankFor(subjectId, grade)) {
+    if (out.length >= 24) break;
+    if (seen.add(question.prompt)) out.add(question);
+  }
+  final ready = _withExplanations(out);
+  _reviewPoolCache[cacheKey] = ready;
+  return ready;
+}
+
+List<Question> _withExplanations(List<Question> questions) {
+  var changed = false;
+  final out = <Question>[];
+  for (final question in questions) {
+    if ((question.explanation ?? '').trim().isNotEmpty) {
+      out.add(question);
+      continue;
     }
+    changed = true;
+    final answer = question.correctIndex >= 0 &&
+            question.correctIndex < question.options.length
+        ? question.options[question.correctIndex]
+        : '';
+    out.add(
+      Question(
+        id: question.id,
+        type: question.type,
+        prompt: question.prompt,
+        options: question.options,
+        correctIndex: question.correctIndex,
+        explanation: answer.isEmpty ? '請再看一次這一題的選項。' : '正確是「$answer」。',
+        imageAsset: question.imageAsset,
+      ),
+    );
   }
-  if (bestGrade != null) {
-    return kReviewPool[_key(subjectId, bestGrade)] ?? const [];
-  }
-  return const [];
+  return changed ? out : questions;
 }

@@ -1,13 +1,18 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/activity_stats.dart';
 import '../models/user_progress.dart';
+import '../services/learning_records_api.dart';
+import '../services/learning_upload_queue.dart';
 
 /// 管理多帳號 + 各帳號的學習進度
 class ProgressProvider extends ChangeNotifier {
   static const _kProfilesKey = 'profiles_v2';
   static const _kCurrentIdKey = 'current_profile_id';
   static const _kProgressPrefix = 'progress_';
+  static const _kTutorialPrefix = 'tutorials_';
+  static const _kActivityPrefix = 'activity_server_v1_';
 
   // 舊版單帳號的 keys（用於遷移）
   static const _kLegacyProfileKey = 'user_profile';
@@ -19,9 +24,32 @@ class ProgressProvider extends ChangeNotifier {
   /// profileId -> (lessonId -> LessonProgress)
   final Map<String, Map<String, LessonProgress>> _progressByProfile = {};
 
+  /// profileId -> 已看過的教學 guideId 集合
+  final Map<String, Set<String>> _seenTutorialsByProfile = {};
+
+  /// 上次成功從雲端拉下的每日複習／遊戲彙總。尚未補傳的成績另外疊加。
+  final Map<String, ChildActivityStats> _serverActivity = {};
+  final Map<String, String> _activityEncoded = {};
+  List<PendingLearningRecord> _pending = [];
+
   bool _loaded = false;
 
   List<UserProfile> get profiles => List.unmodifiable(_profiles);
+
+  /// 上傳雲端時用的孩子清單（不含尚未建立的訪客檔）。
+  List<Map<String, dynamic>> profilesForCloudSync() {
+    return [
+      for (final p in _profiles)
+        if (p.id != 'guest')
+          {
+            'name': p.name,
+            'grade': p.grade,
+            'avatar': p.avatar,
+            'device_local_id': p.id,
+          },
+    ];
+  }
+
   bool get loaded => _loaded;
   bool get hasAnyProfile => _profiles.isNotEmpty;
 
@@ -50,6 +78,44 @@ class ProgressProvider extends ChangeNotifier {
 
   LessonProgress progressOf(String lessonId) =>
       _currentProgress[lessonId] ?? LessonProgress(lessonId: lessonId);
+
+  /// 雲端彙總加上尚未上傳成功的紀錄。
+  ChildActivityStats activityOf(String profileId) {
+    return foldActivities(
+      _serverActivity[profileId] ?? ChildActivityStats.empty,
+      _pending.where((item) => item.deviceLocalId == profileId),
+    );
+  }
+
+  /// 連續學習天數。今天還沒學習時，從昨天往回算。
+  int studyStreakOf(String profileId) {
+    final dates = <String>{...activityOf(profileId).studyDates};
+    final lessons = _progressByProfile[profileId];
+    if (lessons != null) {
+      for (final lesson in lessons.values) {
+        final at = lesson.lastStudiedAt;
+        if (at != null) dates.add(studyDayKey(at.toLocal()));
+      }
+    }
+    return studyStreak(dates, DateTime.now());
+  }
+
+  Future<void> setPendingActivities(List<PendingLearningRecord> items) async {
+    _pending = List<PendingLearningRecord>.of(items);
+    notifyListeners();
+  }
+
+  /// 單筆上傳成功後先併進雲端彙總，避免下次拉取前成績短暫消失。
+  Future<void> absorbUploaded(PendingLearningRecord item) async {
+    final id = item.deviceLocalId;
+    if (id.isEmpty || id == 'guest') return;
+    final current = _serverActivity[id] ?? ChildActivityStats.empty;
+    final next = foldActivities(current, [item]);
+    _serverActivity[id] = next;
+    _activityEncoded[id] = jsonEncode(next.toJson());
+    final sp = await SharedPreferences.getInstance();
+    await _writeActivity(sp, id);
+  }
 
   double subjectProgress(Iterable<String> lessonIds) {
     if (lessonIds.isEmpty) return 0;
@@ -106,7 +172,7 @@ class ProgressProvider extends ChangeNotifier {
       }
     }
 
-    // 載入每個 profile 的進度
+    // 載入每個 profile 的進度與教學紀錄
     for (final p in _profiles) {
       final key = '$_kProgressPrefix${p.id}';
       final raw = sp.getString(key);
@@ -121,12 +187,32 @@ class ProgressProvider extends ChangeNotifier {
       } else {
         _progressByProfile.putIfAbsent(p.id, () => {});
       }
+
+      final tutorialKey = '$_kTutorialPrefix${p.id}';
+      final seenList = sp.getStringList(tutorialKey);
+      _seenTutorialsByProfile[p.id] =
+          seenList != null ? seenList.toSet() : <String>{};
+
+      final activityRaw = sp.getString('$_kActivityPrefix${p.id}');
+      if (activityRaw != null && activityRaw.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(activityRaw);
+          if (decoded is Map) {
+            final stats = ChildActivityStats.fromJson(
+              Map<String, dynamic>.from(decoded),
+            );
+            _serverActivity[p.id] = stats;
+            _activityEncoded[p.id] = jsonEncode(stats.toJson());
+          }
+        } catch (_) {}
+      }
     }
 
     if (_currentId == null && _profiles.isNotEmpty) {
       _currentId = _profiles.first.id;
     }
 
+    _pending = await LearningUploadQueue().load();
     _loaded = true;
     notifyListeners();
   }
@@ -166,6 +252,7 @@ class ProgressProvider extends ChangeNotifier {
     );
     _profiles.add(profile);
     _progressByProfile[profile.id] = {};
+    _seenTutorialsByProfile[profile.id] = {};
     if (makeCurrent) _currentId = profile.id;
 
     final sp = await SharedPreferences.getInstance();
@@ -197,12 +284,35 @@ class ProgressProvider extends ChangeNotifier {
     if (_profiles.length <= 1) return; // 至少保留一個
     _profiles.removeWhere((p) => p.id == id);
     _progressByProfile.remove(id);
+    _seenTutorialsByProfile.remove(id);
+    _serverActivity.remove(id);
+    _activityEncoded.remove(id);
+    _pending = _pending.where((item) => item.deviceLocalId != id).toList();
     if (_currentId == id) {
       _currentId = _profiles.first.id;
     }
     final sp = await SharedPreferences.getInstance();
     await _save(sp);
     await sp.remove('$_kProgressPrefix$id');
+    await sp.remove('$_kTutorialPrefix$id');
+    await sp.remove('$_kActivityPrefix$id');
+    await LearningUploadQueue().save(_pending);
+    notifyListeners();
+  }
+
+  bool hasSeenTutorial(String guideId) {
+    final seen = _seenTutorialsByProfile[profile.id];
+    return seen?.contains(guideId) ?? false;
+  }
+
+  Future<void> markTutorialSeen(String guideId) async {
+    final id = profile.id;
+    _seenTutorialsByProfile.putIfAbsent(id, () => {}).add(guideId);
+    final sp = await SharedPreferences.getInstance();
+    await sp.setStringList(
+      '$_kTutorialPrefix$id',
+      _seenTutorialsByProfile[id]!.toList(),
+    );
     notifyListeners();
   }
 
@@ -223,6 +333,136 @@ class ProgressProvider extends ChangeNotifier {
     await _saveCurrentProgress();
   }
 
+  /// 把雲端孩子與課程完成狀態合併進本機。已存在的孩子不覆寫姓名與年級。
+  Future<void> applyCloudProgress(List<CloudChildProgress> children) async {
+    if (children.isEmpty) return;
+
+    final hadNone = _profiles.isEmpty;
+    final touched = <String>{};
+    final activityTouched = <String>{};
+    var changed = false;
+
+    for (final child in children) {
+      final id = child.deviceLocalId;
+      if (id == null || id.isEmpty || id == 'guest') continue;
+
+      if (!_profiles.any((p) => p.id == id)) {
+        final avatar = (child.avatar == null || child.avatar!.isEmpty)
+            ? '🦊'
+            : child.avatar!;
+        final grade = child.grade < 1 ? 1 : (child.grade > 6 ? 6 : child.grade);
+        final name = child.name.trim().isEmpty ? '小朋友' : child.name.trim();
+        _profiles.add(UserProfile(
+          id: id,
+          name: name,
+          grade: grade,
+          avatar: avatar,
+          createdAt: DateTime.now(),
+        ));
+        _progressByProfile[id] = {};
+        _seenTutorialsByProfile[id] = {};
+        changed = true;
+      }
+
+      final map = _progressByProfile.putIfAbsent(id, () => {});
+      for (final lesson in child.lessons) {
+        if (lesson.lessonId.isEmpty) continue;
+        final prev = map[lesson.lessonId] ??
+            LessonProgress(lessonId: lesson.lessonId);
+        final merged = mergeRemoteLesson(
+          prev,
+          RemoteLessonSnapshot(
+            lessonId: lesson.lessonId,
+            stars: lesson.stars,
+            lastScore: lesson.lastScore,
+            lastStudiedAt: lesson.lastStudiedAt,
+          ),
+        );
+        final same = merged.completed == prev.completed &&
+            merged.stars == prev.stars &&
+            merged.lastScore == prev.lastScore &&
+            merged.lastStudiedAt == prev.lastStudiedAt;
+        if (!same) {
+          map[lesson.lessonId] = merged;
+          touched.add(id);
+          changed = true;
+        }
+      }
+
+      final stats = ChildActivityStats(
+        studyDates: child.studyDates,
+        activities: [
+          for (final activity in child.activities)
+            ActivitySnapshot.fromCloud(activity),
+        ],
+      );
+      final encoded = jsonEncode(stats.toJson());
+      if (_activityEncoded[id] != encoded) {
+        _serverActivity[id] = stats;
+        _activityEncoded[id] = encoded;
+        activityTouched.add(id);
+        changed = true;
+      }
+    }
+
+    if (hadNone && _profiles.isNotEmpty) {
+      _currentId = _profiles.first.id;
+      changed = true;
+    } else if (_currentId == null ||
+        !_profiles.any((p) => p.id == _currentId)) {
+      if (_profiles.isNotEmpty) {
+        _currentId = _profiles.first.id;
+        changed = true;
+      }
+    }
+
+    if (!changed) return;
+
+    final sp = await SharedPreferences.getInstance();
+    await _save(sp);
+    for (final id in touched) {
+      await _writeProgress(sp, id);
+    }
+    for (final id in activityTouched) {
+      await _writeActivity(sp, id);
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearAllLocalData() async {
+    final sp = await SharedPreferences.getInstance();
+    for (final p in _profiles) {
+      await sp.remove('$_kProgressPrefix${p.id}');
+      await sp.remove('$_kTutorialPrefix${p.id}');
+      await sp.remove('$_kActivityPrefix${p.id}');
+    }
+    _profiles = [];
+    _progressByProfile.clear();
+    _seenTutorialsByProfile.clear();
+    _serverActivity.clear();
+    _activityEncoded.clear();
+    _pending = [];
+    _currentId = null;
+    await sp.remove(_kProfilesKey);
+    await sp.remove(_kCurrentIdKey);
+    await LearningUploadQueue().clear();
+    notifyListeners();
+  }
+
+  Future<void> _writeActivity(SharedPreferences sp, String id) async {
+    final stats = _serverActivity[id] ?? ChildActivityStats.empty;
+    await sp.setString('$_kActivityPrefix$id', jsonEncode(stats.toJson()));
+  }
+
+  Future<void> _writeProgress(SharedPreferences sp, String id) async {
+    final map = _progressByProfile[id] ?? {};
+    await sp.setString(
+      '$_kProgressPrefix$id',
+      jsonEncode(map.map((k, v) => MapEntry(k, v.toJson()))),
+    );
+  }
+
+  /// 星星門檻須與 backend `App\Support\LessonStars` 一致。
   int _calcStars(int score, int total) {
     if (total == 0) return 0;
     final ratio = score / total;

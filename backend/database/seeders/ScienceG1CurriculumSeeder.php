@@ -61,24 +61,23 @@ class ScienceG1CurriculumSeeder extends Seeder
                 ]);
             }
 
+            Question::where('lesson_id', $lesson->id)->delete();
             foreach ($data['questions'] ?? [] as $qi => $q) {
-                Question::updateOrCreate(
-                    ['code' => $q['code']],
-                    [
-                        'subject_id' => $subject->id,
-                        'lesson_id' => $lesson->id,
-                        'grade' => $data['grade'],
-                        'type' => 'multiple_choice',
-                        'difficulty' => 'easy',
-                        'prompt' => $q['prompt'],
-                        'options' => $q['options'],
-                        'correct_index' => $q['correct_index'],
-                        'explanation' => $q['explanation'] ?? null,
-                        'is_published' => true,
-                        'is_premium' => false,
-                        'sort' => $qi,
-                    ]
-                );
+                Question::create([
+                    'code' => $q['code'],
+                    'subject_id' => $subject->id,
+                    'lesson_id' => $lesson->id,
+                    'grade' => $data['grade'],
+                    'type' => 'multiple_choice',
+                    'difficulty' => 'easy',
+                    'prompt' => $q['prompt'],
+                    'options' => $q['options'],
+                    'correct_index' => $q['correct_index'],
+                    'explanation' => $q['explanation'] ?? null,
+                    'is_published' => true,
+                    'is_premium' => false,
+                    'sort' => $qi,
+                ]);
             }
         }
     }

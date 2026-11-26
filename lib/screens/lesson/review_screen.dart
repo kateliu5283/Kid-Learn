@@ -7,9 +7,12 @@ import '../../models/lesson.dart';
 import '../../models/question.dart';
 import '../../providers/progress_provider.dart';
 import '../../services/learning_record_sync.dart';
-import '../../services/learning_records_api.dart' show LearningActivityTypes;
+import '../../services/learning_records_api.dart'
+    show LearningActivityTypes, LearningAnswer;
 import '../../services/remote_question_repository.dart';
 import '../../widgets/kid_button.dart';
+import '../../widgets/lesson_teaching_view.dart';
+import '../../services/lesson_teaching.dart';
 
 /// 複習畫面：摘要重點 + 綜合題（該課題目 + 延伸題庫），幫助鞏固記憶。
 /// 若 lesson 為 null，表示「每日複習」：從學過的課程混合出題。
@@ -42,6 +45,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   int _score = 0;
   bool _finished = false;
   bool _showIntro = true;
+  final List<int> _selectedIndexes = [];
 
   @override
   void initState() {
@@ -124,6 +128,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     setState(() {
       _selected = idx;
       _revealed = true;
+      _selectedIndexes.add(idx);
       if (_questions[_currentIdx].isCorrect(idx)) {
         _score++;
       }
@@ -140,6 +145,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
     } else {
       setState(() => _finished = true);
       _confetti.play();
+      final answers = <LearningAnswer>[];
+      for (var i = 0; i < _questions.length; i++) {
+        if (i >= _selectedIndexes.length) break;
+        answers.add(LearningAnswer(
+          questionCode: _questions[i].id,
+          selectedIndex: _selectedIndexes[i],
+        ));
+      }
       // 如果是單課複習，把進度也順便記錄
       if (widget.lesson != null) {
         await context.read<ProgressProvider>().setLessonResult(
@@ -155,6 +168,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           title: '複習：${widget.lesson!.title}',
           correctCount: _score,
           questionCount: _questions.length,
+          answers: answers,
         );
       } else {
         final progress = context.read<ProgressProvider>();
@@ -168,6 +182,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               : '每日複習',
           correctCount: _score,
           questionCount: _questions.length,
+          answers: answers,
           meta: {'grade': grade},
         );
       }
@@ -226,10 +241,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Widget _buildIntro(Lesson lesson, Color color) {
-    final keyPoints = lesson.keyPoints.isNotEmpty
-        ? lesson.keyPoints
-        : (lesson.summary.isNotEmpty ? [lesson.summary] : <String>[]);
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('複習'),
@@ -249,8 +260,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.replay_rounded,
-                    color: Colors.white, size: 28),
+                const Icon(Icons.replay_rounded, color: Colors.white, size: 28),
                 const SizedBox(height: 6),
                 Text(
                   '複習：${lesson.title}',
@@ -262,7 +272,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '回顧重點，再練習 ${_questions.length} 題挑戰',
+                  '再看一次重點，然後練習 ${_questions.length} 題',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontSize: 13,
@@ -271,46 +281,22 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ],
             ),
           ),
-          if (keyPoints.isNotEmpty) ...[
-            const SizedBox(height: 20),
-            const Text('重點回顧',
-                style:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            ...keyPoints.map((p) => Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border:
-                        Border.all(color: color.withValues(alpha: 0.3)),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.check_circle_rounded,
-                          color: color, size: 20),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(p,
-                            style: const TextStyle(
-                                fontSize: 15, height: 1.5)),
-                      ),
-                    ],
-                  ),
-                )),
-          ],
-          if (lesson.vocabulary.isNotEmpty) ...[
+          const SizedBox(height: 20),
+          const Text(
+            '課文重點',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          LessonTeachingView(lesson: lesson, accent: color, compact: true),
+          if (LessonTeaching.effectiveVocabulary(lesson).isNotEmpty) ...[
             const SizedBox(height: 16),
             const Text('重要字詞',
-                style:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: lesson.vocabulary
+              children: LessonTeaching.effectiveVocabulary(lesson)
                   .map((v) => Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 8),

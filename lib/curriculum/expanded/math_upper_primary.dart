@@ -1,12 +1,14 @@
 import '../../models/lesson.dart';
 import '../../models/question.dart';
+import '../../services/topic_content_data.dart';
 import 'lesson_108_helpers.dart';
 
 /// 數學 3～6 年級：每學期 6 單元，主題對齊 108 課綱數學領域常見學習內容（數與量、幾何、關係、統計與機率等）。
 List<Lesson> buildMathUpperPrimaryLessons() {
   final specs = <_MathSpec>[
     // 三年級
-    _MathSpec(3, 1, 1, '三位數的加減', '直式計算與併式', '學習三位數的進位加法與退位減法，並能檢查答案是否合理。', 'addsub'),
+    _MathSpec(
+        3, 1, 1, '三位數的加減', '直式計算與併式', '學習三位數的進位加法與退位減法，並能檢查答案是否合理。', 'addsub'),
     _MathSpec(3, 1, 2, '乘法（一）', '一位數乘兩、三位數', '理解乘法意義，熟練一位數乘兩、三位數。', 'mul'),
     _MathSpec(3, 1, 3, '除法（一）', '除法與餘數', '認識除法直式，理解餘數須小於除數。', 'div'),
     _MathSpec(3, 1, 4, '角與形', '角的大小、三角形與四邊形', '能用半圓規量角，辨認直角、鋭角、鈍角。', 'geo'),
@@ -63,17 +65,22 @@ List<Lesson> buildMathUpperPrimaryLessons() {
     for (final s in specs)
       () {
         final okv = _mathLearningBundle(s);
+        final id = 'ex-ma-${s.grade}-${s.semester}-${s.unit}';
+        final topic = TopicContentData.forId(id);
         return lesson108Core(
-          id: 'ex-ma-${s.grade}-${s.semester}-${s.unit}',
+          id: id,
           subjectId: 'math',
           grade: s.grade,
           semester: s.semester == 1 ? Semester.first : Semester.second,
           unit: s.unit,
           title: s.title,
           summary: s.summary,
-          content: '${s.content}\n\n${_semIntro(s.grade, s.semester)}\n重點：${s.summary}。',
+          content: topic?.content ??
+              '${s.content}\n\n${_semIntro(s.grade, s.semester)}\n重點：${s.summary}。',
           objectives: okv.objectives,
-          keyPoints: okv.keyPoints,
+          keyPoints: topic?.keyPoints.isNotEmpty == true
+              ? topic!.keyPoints
+              : okv.keyPoints,
           vocabulary: okv.vocabulary,
           questions: _mathQuestions(s),
         );
@@ -172,7 +179,8 @@ List<VocabItem> _mathVocabularyFor(String kind, String title) {
       return [
         VocabItem(term: '時針', meaning: '指較短的針', example: '指在 3 和 4 之間為 3 時多'),
         VocabItem(term: '分針', meaning: '指較長的針', example: '指 6 代表 30 分'),
-        VocabItem(term: '24 小時制', meaning: '一天以 0～24 時表示', example: '下午 2 時寫 14:00'),
+        VocabItem(
+            term: '24 小時制', meaning: '一天以 0～24 時表示', example: '下午 2 時寫 14:00'),
       ];
     case 'data':
       return [
