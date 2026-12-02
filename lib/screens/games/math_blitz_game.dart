@@ -3,6 +3,11 @@ import 'dart:math';
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
+import '../../curriculum/catalog.dart';
+import '../../curriculum/math/division_progress.dart';
+import '../../providers/progress_provider.dart';
 import '../../services/learning_record_sync.dart';
 import '../../services/learning_records_api.dart' show LearningActivityTypes;
 
@@ -17,16 +22,15 @@ enum _MathMode {
   const _MathMode(this.label, this.icon);
 }
 
-enum _Level {
-  g1('一年級', 10),
-  g2('二年級', 20),
-  g3('三年級', 50),
-  g4('四年級', 100);
+const _gradeLabels = ['', '一年級', '二年級', '三年級', '四年級', '五年級', '六年級'];
 
-  final String label;
-  final int range;
-  const _Level(this.label, this.range);
+int _playGrade(int grade) {
+  if (grade < 1) return 1;
+  if (grade > 6) return 6;
+  return grade;
 }
+
+String _gradeLabel(int grade) => _gradeLabels[_playGrade(grade)];
 
 class MathBlitzSetupScreen extends StatefulWidget {
   const MathBlitzSetupScreen({super.key});
@@ -37,11 +41,20 @@ class MathBlitzSetupScreen extends StatefulWidget {
 
 class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
   _MathMode _mode = _MathMode.add;
-  _Level _level = _Level.g1;
 
   @override
   Widget build(BuildContext context) {
     const orange = Color(0xFFFFA726);
+    final progress = context.watch<ProgressProvider>();
+    final grade = _playGrade(progress.profile.grade);
+    final includeDivision = hasReachedDivision(
+      lessons: kLessons,
+      grade: grade,
+      hasStudied: (lessonId) {
+        final record = progress.progressOf(lessonId);
+        return record.completed || record.lastStudiedAt != null;
+      },
+    );
     return Scaffold(
       appBar: AppBar(title: const Text('數學快閃')),
       body: Padding(
@@ -57,14 +70,14 @@ class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
                 ),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.timer, color: Colors.white, size: 36),
-                  SizedBox(width: 12),
+                  const Icon(Icons.timer, color: Colors.white, size: 36),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      '60 秒時間\n答對越多題越厲害！',
-                      style: TextStyle(
+                      '依${_gradeLabel(grade)}出題\n60 秒內，答對越多題越厲害！',
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -91,22 +104,6 @@ class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
                       ))
                   .toList(),
             ),
-            const SizedBox(height: 24),
-            const Text('難度',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _Level.values
-                  .map((l) => _choice(
-                        label: l.label,
-                        selected: _level == l,
-                        color: orange,
-                        onTap: () => setState(() => _level = l),
-                      ))
-                  .toList(),
-            ),
             const Spacer(),
             SizedBox(
               width: double.infinity,
@@ -117,8 +114,11 @@ class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
                 onPressed: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder: (_) =>
-                          MathBlitzGame(mode: _mode, level: _level),
+                      builder: (_) => MathBlitzGame(
+                        mode: _mode,
+                        grade: grade,
+                        includeDivision: includeDivision,
+                      ),
                     ),
                   );
                 },
@@ -155,8 +155,7 @@ class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
           children: [
             if (icon != null) ...[
               Icon(icon,
-                  size: 16,
-                  color: selected ? Colors.white : Colors.black54),
+                  size: 16, color: selected ? Colors.white : Colors.black54),
               const SizedBox(width: 6),
             ],
             Text(
@@ -175,11 +174,13 @@ class _MathBlitzSetupScreenState extends State<MathBlitzSetupScreen> {
 
 class MathBlitzGame extends StatefulWidget {
   final _MathMode mode;
-  final _Level level;
+  final int grade;
+  final bool includeDivision;
   const MathBlitzGame({
     super.key,
     required this.mode,
-    required this.level,
+    required this.grade,
+    this.includeDivision = false,
   });
 
   @override
@@ -222,48 +223,65 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
     super.dispose();
   }
 
+  int get _grade => _playGrade(widget.grade);
+
+  int _between(int minValue, int maxValue) {
+    final low = min(minValue, maxValue);
+    final high = max(minValue, maxValue);
+    return low + _rand.nextInt(high - low + 1);
+  }
+
   _Problem _nextProblem() {
-    final mode = widget.mode == _MathMode.mixed
-        ? _MathMode.values[_rand.nextInt(3)]
-        : widget.mode;
-    final range = widget.level.range;
+    final grade = _grade;
+    final mode = _resolvedMode(grade);
+    late int a;
+    late int b;
+    late String op;
+    late int ans;
 
-    int a, b;
-    String op;
-    int ans;
-
-    switch (mode) {
-      case _MathMode.add:
-        a = _rand.nextInt(range) + 1;
-        b = _rand.nextInt(range) + 1;
-        op = '+';
-        ans = a + b;
-        break;
-      case _MathMode.sub:
-        a = _rand.nextInt(range) + 1;
-        b = _rand.nextInt(a) + 0;
-        op = '−';
-        ans = a - b;
-        break;
-      case _MathMode.mul:
-        final mulMax = range <= 20 ? 5 : 9;
-        a = _rand.nextInt(mulMax) + 1;
-        b = _rand.nextInt(9) + 1;
-        op = '×';
-        ans = a * b;
-        break;
-      default:
-        a = 1;
-        b = 1;
-        op = '+';
-        ans = 2;
+    if (mode == null) {
+      final divisor = _between(2, 9);
+      final quotient = switch (grade) {
+        <= 2 => _between(2, 9),
+        3 => _between(2, 9),
+        4 => _between(2, 12),
+        5 => _between(4, 20),
+        _ => _between(6, 30),
+      };
+      a = divisor * quotient;
+      b = divisor;
+      op = '÷';
+      ans = quotient;
+    } else {
+      switch (mode) {
+        case _MathMode.add:
+          (a, b) = _addends(grade);
+          op = '+';
+          ans = a + b;
+          break;
+        case _MathMode.sub:
+          (a, b) = _subtraction(grade);
+          op = '−';
+          ans = a - b;
+          break;
+        case _MathMode.mul:
+          (a, b) = _factors(grade);
+          op = '×';
+          ans = a * b;
+          break;
+        case _MathMode.mixed:
+          a = 1;
+          b = 1;
+          op = '+';
+          ans = 2;
+          break;
+      }
     }
 
     final options = <int>{ans};
     while (options.length < 4) {
-      final delta = _rand.nextInt(10) + 1;
-      final candidate =
-          _rand.nextBool() ? ans + delta : max(0, ans - delta);
+      final delta = _rand.nextInt(ans > 30 ? 20 : 10) + 1;
+      final candidate = _rand.nextBool() ? ans + delta : max(0, ans - delta);
       options.add(candidate);
     }
     final optionList = options.toList()..shuffle(_rand);
@@ -272,6 +290,79 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
       answer: ans,
       options: optionList,
     );
+  }
+
+  /// 綜合模式依年級決定會出現的運算。回傳 null 代表這題改出除法。
+  _MathMode? _resolvedMode(int grade) {
+    if (widget.mode != _MathMode.mixed) return widget.mode;
+    if (widget.includeDivision && _rand.nextInt(4) == 0) return null;
+    final pool = [
+      _MathMode.add,
+      _MathMode.sub,
+      if (grade >= 2) _MathMode.mul,
+    ];
+    return pool[_rand.nextInt(pool.length)];
+  }
+
+  (int, int) _addends(int grade) {
+    switch (grade) {
+      case 1:
+        return (_between(1, 9), _between(1, 9));
+      case 2:
+        final a = _between(1, 70);
+        return (a, _between(1, min(50, 100 - a)));
+      case 3:
+        return (_between(10, 80), _between(10, 60));
+      case 4:
+        return (_between(15, 99), _between(15, 99));
+      case 5:
+        return (_between(40, 200), _between(15, 99));
+      default:
+        return (_between(100, 500), _between(20, 180));
+    }
+  }
+
+  (int, int) _subtraction(int grade) {
+    switch (grade) {
+      case 1:
+        final a = _between(2, 10);
+        return (a, _between(1, a));
+      case 2:
+        final a = _between(10, 100);
+        return (a, _between(1, a));
+      case 3:
+        final a = _between(20, 100);
+        return (a, _between(1, a));
+      case 4:
+        final a = _between(20, 200);
+        return (a, _between(10, a));
+      case 5:
+        final a = _between(50, 400);
+        return (a, _between(10, min(a, 150)));
+      default:
+        final a = _between(200, 800);
+        return (a, _between(20, min(a, 300)));
+    }
+  }
+
+  (int, int) _factors(int grade) {
+    switch (grade) {
+      case 1:
+        return (_between(1, 5), _between(1, 5));
+      case 2:
+        return (_between(1, 9), _between(1, 9));
+      case 3:
+        if (_rand.nextBool()) {
+          return (_between(2, 9), _between(2, 9));
+        }
+        return (_between(10, 12), _between(2, 9));
+      case 4:
+        return (_between(10, 25), _between(2, 9));
+      case 5:
+        return (_between(12, 40), _between(2, 9));
+      default:
+        return (_between(15, 60), _between(3, 9));
+    }
   }
 
   Future<void> _pick(int i) async {
@@ -302,13 +393,14 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
     LearningRecordSync.trySubmit(
       context,
       activityType: LearningActivityTypes.gameMathBlitz,
-      title: '數學快閃（${widget.mode.label}／${widget.level.label}）',
+      title: '數學快閃（${widget.mode.label}／${_gradeLabel(_grade)}）',
       correctCount: _score,
       questionCount: total > 0 ? total : _score,
       durationSeconds: 60,
       meta: {
         'mode': widget.mode.name,
-        'level': widget.level.name,
+        'grade': _grade,
+        'level': 'g$_grade',
         'best_combo': _bestCombo,
       },
     );
@@ -321,7 +413,7 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
     if (_done) return _resultScreen(orange);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('數學快閃')),
+      appBar: AppBar(title: Text('數學快閃 · ${_gradeLabel(_grade)}')),
       body: Column(
         children: [
           LinearProgressIndicator(
@@ -339,88 +431,99 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
               children: [
                 _stat('分數', '$_score', Icons.star, orange),
                 _stat('連對', '$_combo', Icons.bolt, Colors.deepOrange),
-                _stat('剩餘',
-                    '$_remaining 秒',
-                    Icons.timer,
+                _stat('剩餘', '$_remaining 秒', Icons.timer,
                     _remaining <= 10 ? Colors.red : Colors.black54),
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20),
-            padding: const EdgeInsets.symmetric(vertical: 40),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFA726), Color(0xFFFFD54F)],
-              ),
-              borderRadius: BorderRadius.circular(28),
-              boxShadow: [
-                BoxShadow(
-                  color: orange.withOpacity(0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFA726), Color(0xFFFFD54F)],
                 ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                '${_problem.expr} = ?',
-                style: const TextStyle(
-                  fontSize: 48,
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                ),
+                borderRadius: BorderRadius.circular(24),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: GridView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              gridDelegate:
-                  const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.6,
-              ),
-              itemCount: _problem.options.length,
-              itemBuilder: (context, i) {
-                final v = _problem.options[i];
-                Color bg = Colors.white;
-                Color border = Colors.grey.shade300;
-                if (_selected == i) {
-                  final correct = v == _problem.answer;
-                  bg = correct
-                      ? const Color(0xFFE8F5E9)
-                      : const Color(0xFFFFEBEE);
-                  border = correct ? Colors.green : Colors.red;
-                }
-                return InkWell(
-                  onTap: () => _pick(i),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: bg,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: border, width: 2.5),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$v',
-                      style: const TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '${_problem.expr} = ?',
+                  style: const TextStyle(
+                    fontSize: 44,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
                   ),
-                );
-              },
+                ),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          Expanded(child: _answerBoard()),
         ],
+      ),
+    );
+  }
+
+  Widget _answerBoard() {
+    final count = _problem.options.length;
+    final rows = (count / 2).ceil();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Column(
+        children: [
+          for (var row = 0; row < rows; row++) ...[
+            if (row > 0) const SizedBox(height: 12),
+            Expanded(
+              child: Row(
+                children: [
+                  for (var col = 0;
+                      col < 2 && row * 2 + col < count;
+                      col++) ...[
+                    if (col > 0) const SizedBox(width: 12),
+                    Expanded(child: _answerTile(row * 2 + col)),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _answerTile(int i) {
+    final v = _problem.options[i];
+    var bg = Colors.white;
+    var border = Colors.grey.shade300;
+    if (_selected == i) {
+      final correct = v == _problem.answer;
+      bg = correct ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE);
+      border = correct ? Colors.green : Colors.red;
+    }
+    return InkWell(
+      onTap: () => _pick(i),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: border, width: 2.5),
+        ),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(8),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '$v',
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -431,10 +534,8 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
         Icon(icon, color: color, size: 22),
         const SizedBox(height: 2),
         Text(value,
-            style:
-                const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        Text(label,
-            style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
       ],
     );
   }
@@ -509,7 +610,8 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
                               MaterialPageRoute(
                                 builder: (_) => MathBlitzGame(
                                   mode: widget.mode,
-                                  level: widget.level,
+                                  grade: widget.grade,
+                                  includeDivision: widget.includeDivision,
                                 ),
                               ),
                             );
@@ -519,8 +621,8 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: color),
+                          style:
+                              ElevatedButton.styleFrom(backgroundColor: color),
                           icon: const Icon(Icons.home),
                           label: const Text('完成'),
                           onPressed: () => Navigator.of(context).pop(),
@@ -551,8 +653,7 @@ class _MathBlitzGameState extends State<MathBlitzGame> {
       children: [
         Text(k, style: const TextStyle(color: Colors.grey, fontSize: 14)),
         Text(v,
-            style:
-                const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ],
     );
   }

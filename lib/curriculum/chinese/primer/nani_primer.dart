@@ -852,7 +852,7 @@ final List<Lesson> kNaniPrimerLessons = [
       SymbolCue('ㄧㄥ', '青', 'ㄑㄧㄥ'),
     ],
     objectives: const [
-      '能混合拼讀南一首冊的符號',
+      '能混合拼讀首冊的符號',
       '能說出介音 ㄧㄨㄩ 的差別',
       '能用短句記住三個單元的重點',
     ],

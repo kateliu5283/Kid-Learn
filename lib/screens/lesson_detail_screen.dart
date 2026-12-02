@@ -5,7 +5,6 @@ import '../curriculum/handwriting/lesson_writing.dart';
 import '../models/lesson.dart';
 import '../providers/progress_provider.dart';
 import '../services/lesson_teaching.dart';
-import '../widgets/lesson_teaching_view.dart';
 import 'handwriting/handwriting_practice_screen.dart';
 import 'lesson/preview_screen.dart';
 import 'lesson/lesson_study_screen.dart';
@@ -41,20 +40,26 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
         children: [
           _buildHeader(subject.color),
           const SizedBox(height: 16),
-          if (hasStudied) _buildProgressCard(progress.lastScore, progress.stars),
+          if (hasStudied)
+            _buildProgressCard(progress.lastScore, progress.stars),
           if (hasStudied) const SizedBox(height: 16),
-          const Text(
-            '本課內容',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE3F2FD),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: const Text(
+              '先按「預習」。一次只看一點，按大按鈕就能繼續。完整課文在「學習」裡。',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
+              ),
+            ),
           ),
-          const SizedBox(height: 10),
-          LessonTeachingView(
-            lesson: lesson,
-            accent: subject.color,
-            compact: true,
-            showSectionLabels: true,
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           const Text(
             '開始學習',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
@@ -69,6 +74,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             icon: Icons.visibility_rounded,
             color: const Color(0xFF42A5F5),
             badge: _previewBadge(lesson),
+            highlighted: true,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -298,9 +304,7 @@ class _StepCard extends StatelessWidget {
               border: Border.all(
                 color: disabled
                     ? Colors.grey.shade200
-                    : (highlighted
-                        ? color
-                        : color.withValues(alpha: 0.3)),
+                    : (highlighted ? color : color.withValues(alpha: 0.3)),
                 width: highlighted ? 2 : 1,
               ),
             ),
@@ -332,9 +336,7 @@ class _StepCard extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 1),
                             decoration: BoxDecoration(
-                              color: disabled
-                                  ? Colors.grey.shade300
-                                  : color,
+                              color: disabled ? Colors.grey.shade300 : color,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -362,9 +364,7 @@ class _StepCard extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           fontSize: 13,
-                          color: disabled
-                              ? Colors.grey
-                              : Colors.grey.shade600,
+                          color: disabled ? Colors.grey : Colors.grey.shade600,
                         ),
                       ),
                       if (badge != null) ...[

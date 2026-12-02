@@ -5,7 +5,7 @@ import '../models/lesson.dart' show Semester, TextbookPublisher;
 import '../models/subject.dart';
 import '../providers/progress_provider.dart';
 import '../widgets/lesson_tile.dart';
-import 'lesson_detail_screen.dart';
+import 'lesson/open_lesson.dart';
 
 class LessonListScreen extends StatefulWidget {
   final Subject subject;
@@ -77,7 +77,7 @@ class _LessonListScreenState extends State<LessonListScreen> {
           ),
           if (showPublisher)
             _buildFilterRow<TextbookPublisher>(
-              label: '版本',
+              label: '課本',
               options: TextbookPublisher.values,
               current: _publisherFilter,
               labelBuilder: (p) => p.label,
@@ -98,14 +98,7 @@ class _LessonListScreenState extends State<LessonListScreen> {
                         lesson: lesson,
                         subject: widget.subject,
                         progress: progress.progressOf(lesson.id),
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  LessonDetailScreen(lesson: lesson),
-                            ),
-                          );
-                        },
+                        onTap: () => openLesson(context, lesson),
                       );
                     },
                   ),

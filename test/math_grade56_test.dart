@@ -48,8 +48,8 @@ void main() {
     expect(kHanlinMathBook12Lessons.last.title, '角柱與圓柱');
     expect(kNaniMathBook12Lessons.last.title, '柱體的體積和表面積');
 
-    expect(kKangxuanMathBook9Lessons.first.editionLabel, '康軒 · 5上 第 1 單元');
-    expect(kNaniMathBook12Lessons.last.editionLabel, '南一 · 6下 第 6 單元');
+    expect(kKangxuanMathBook9Lessons.first.editionLabel, '康康 · 5上 第 1 單元');
+    expect(kNaniMathBook12Lessons.last.editionLabel, '小南 · 6下 第 6 單元');
     expect(kKangxuanMathBook9Lessons.first.id, 'cl-m-5-1-kx-u01');
     expect(kNaniMathBook12Lessons.last.id, 'cl-m-6-2-ny-u06');
 

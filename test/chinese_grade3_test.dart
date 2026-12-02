@@ -24,8 +24,8 @@ void main() {
     expect(kHanlinBook6Lessons.last.title, '掉進一個兔子洞');
     expect(kNaniBook5Lessons.first.title, '你好，新朋友');
     expect(kNaniBook6Lessons.last.title, '騎樓');
-    expect(kKangxuanBook5Lessons.first.editionLabel, '康軒 · 3上 第五冊 第 1 課');
-    expect(kNaniBook6Lessons.last.editionLabel, '南一 · 3下 第六冊 第 12 課');
+    expect(kKangxuanBook5Lessons.first.editionLabel, '康康 · 3上 第五冊 第 1 課');
+    expect(kNaniBook6Lessons.last.editionLabel, '小南 · 3下 第六冊 第 12 課');
     expect(kKangxuanBook5Lessons.first.id, 'cl-c-3-1-kx-v5-01');
     expect(kNaniBook6Lessons.last.id, 'cl-c-3-2-ny-v6-12');
 

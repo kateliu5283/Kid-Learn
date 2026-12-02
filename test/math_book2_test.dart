@@ -42,9 +42,9 @@ void main() {
       '分類整理',
     ]);
 
-    expect(kKangxuanMathBook2Lessons.first.editionLabel, '康軒 · 1下 第 1 單元');
-    expect(kHanlinMathBook2Lessons[5].editionLabel, '翰林 · 1下 第 6 單元');
-    expect(kNaniMathBook2Lessons.last.editionLabel, '南一 · 1下 第 9 單元');
+    expect(kKangxuanMathBook2Lessons.first.editionLabel, '康康 · 1下 第 1 單元');
+    expect(kHanlinMathBook2Lessons[5].editionLabel, '阿翰 · 1下 第 6 單元');
+    expect(kNaniMathBook2Lessons.last.editionLabel, '小南 · 1下 第 9 單元');
     expect(kKangxuanMathBook2Lessons.first.id, 'cl-m-1-2-kx-u01');
     expect(kHanlinMathBook2Lessons.first.id, 'cl-m-1-2-hl-u01');
     expect(kNaniMathBook2Lessons.last.id, 'cl-m-1-2-ny-u09');

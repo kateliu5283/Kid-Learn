@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 /// 使用者筆劃：每一筆是一條點序列
@@ -162,16 +163,21 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
               ),
               if (!widget.locked)
                 Positioned.fill(
-                  child: GestureDetector(
-                    onPanStart: (d) => _startStroke(d.localPosition),
-                    onPanUpdate: (d) => _updateStroke(d.localPosition),
-                    onPanEnd: (_) => _endStroke(),
-                    onTapDown: (d) {
-                      _startStroke(d.localPosition);
-                      _updateStroke(d.localPosition.translate(0.1, 0.1));
-                      _endStroke();
-                    },
+                  child: RawGestureDetector(
                     behavior: HitTestBehavior.opaque,
+                    gestures: {
+                      _CanvasPanRecognizer:
+                          GestureRecognizerFactoryWithHandlers<
+                              _CanvasPanRecognizer>(
+                        () => _CanvasPanRecognizer(),
+                        (recognizer) {
+                          recognizer.onDown = _startStroke;
+                          recognizer.onMove = _updateStroke;
+                          recognizer.onUp = _endStroke;
+                        },
+                      ),
+                    },
+                    child: const SizedBox.expand(),
                   ),
                 ),
             ],
@@ -180,6 +186,44 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
       ),
     );
   }
+}
+
+/// 手指按下就先取得手勢，避免直豎筆畫被外層捲動當成下拉。
+class _CanvasPanRecognizer extends OneSequenceGestureRecognizer {
+  void Function(Offset localPosition)? onDown;
+  void Function(Offset localPosition)? onMove;
+  VoidCallback? onUp;
+
+  int? _pointer;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    if (_pointer != null) return;
+    super.addAllowedPointer(event);
+    _pointer = event.pointer;
+    resolve(GestureDisposition.accepted);
+    onDown?.call(event.localPosition);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    if (event is PointerMoveEvent) {
+      onMove?.call(event.localPosition);
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _pointer = null;
+      onUp?.call();
+      stopTrackingPointer(event.pointer);
+    }
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    if (_pointer == pointer) _pointer = null;
+  }
+
+  @override
+  String get debugDescription => 'handwriting-canvas';
 }
 
 class _GridPainter extends CustomPainter {
@@ -331,7 +375,8 @@ class _StrokesPainter extends CustomPainter {
         ..style = PaintingStyle.stroke;
 
       if (s.points.length == 1) {
-        canvas.drawCircle(s.points.first, s.width / 2, paint..style = PaintingStyle.fill);
+        canvas.drawCircle(
+            s.points.first, s.width / 2, paint..style = PaintingStyle.fill);
         continue;
       }
 

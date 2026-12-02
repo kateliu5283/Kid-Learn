@@ -7,6 +7,7 @@ import '../providers/progress_provider.dart';
 import '../services/learning_record_sync.dart';
 import '../services/learning_records_api.dart'
     show LearningActivityTypes, LearningAnswer;
+import '../services/read_aloud.dart';
 import '../theme/app_theme.dart';
 import '../widgets/kid_button.dart';
 
@@ -27,15 +28,20 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _showResult = false;
   late ConfettiController _confetti;
   final List<int> _selectedIndexes = [];
+  final ReadAloud _speech = ReadAloud();
 
   @override
   void initState() {
     super.initState();
     _confetti = ConfettiController(duration: const Duration(seconds: 2));
+    _speech.onChange = () {
+      if (mounted) setState(() {});
+    };
   }
 
   @override
   void dispose() {
+    _speech.dispose();
     _confetti.dispose();
     super.dispose();
   }
@@ -51,6 +57,7 @@ class _QuizScreenState extends State<QuizScreen> {
     final question = widget.lesson.questions[_index];
     final total = widget.lesson.questions.length;
     final answered = _revealed;
+    final script = listeningScript(question.prompt, question.options);
 
     return Scaffold(
       appBar: AppBar(
@@ -66,140 +73,195 @@ class _QuizScreenState extends State<QuizScreen> {
             minHeight: 6,
           ),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '第 ${_index + 1} 題',
-                          style: TextStyle(
-                            color: subject.color,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          question.prompt,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                ...List.generate(question.options.length, (i) {
-                  final isCorrect = i == question.correctIndex;
-                  final isSelected = _selected == i;
-                  Color bgColor = Colors.white;
-                  Color borderColor = Colors.grey.shade300;
-                  Color textColor = Colors.black87;
-
-                  if (answered) {
-                    if (isCorrect) {
-                      bgColor = const Color(0xFFE8F5E9);
-                      borderColor = AppTheme.successColor;
-                    } else if (isSelected) {
-                      bgColor = const Color(0xFFFFEBEE);
-                      borderColor = AppTheme.errorColor;
-                    }
-                  } else if (isSelected) {
-                    bgColor = subject.color.withOpacity(0.1);
-                    borderColor = subject.color;
-                    textColor = subject.color;
-                  }
-
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(20),
-                      onTap: answered
-                          ? null
-                          : () => setState(() => _selected = i),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: bgColor,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: borderColor, width: 2),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: borderColor,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                String.fromCharCode(65 + i),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Text(
-                                question.options[i],
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 140),
+                    child: SingleChildScrollView(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '第 ${_index + 1} 題',
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: textColor,
+                                  color: subject.color,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
-                            ),
-                            if (answered && isCorrect)
-                              const Icon(Icons.check_circle,
-                                  color: AppTheme.successColor),
-                            if (answered && isSelected && !isCorrect)
-                              const Icon(Icons.cancel,
-                                  color: AppTheme.errorColor),
-                          ],
+                              const SizedBox(height: 6),
+                              Text(
+                                question.prompt,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  );
-                }),
-                if (answered && question.explanation != null)
-                  Container(
-                    margin: const EdgeInsets.only(top: 8),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8E1),
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.lightbulb,
-                            color: Colors.amber, size: 22),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            question.explanation!,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              height: 1.5,
-                            ),
+                  ),
+                  if (script.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => _speech.toggle(
+                          id: question.id,
+                          text: script,
+                          english: true,
+                        ),
+                        icon: Icon(
+                          _speech.activeId == question.id
+                              ? Icons.stop_circle
+                              : Icons.volume_up_rounded,
+                          color: subject.color,
+                        ),
+                        label: Text(
+                          _speech.activeId == question.id ? '停止' : '聽一聽',
+                          style: TextStyle(
+                            color: subject.color,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18,
                           ),
                         ),
-                      ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Column(
+                      children: List.generate(question.options.length, (i) {
+                        final isCorrect = i == question.correctIndex;
+                        final isSelected = _selected == i;
+                        Color bgColor = Colors.white;
+                        Color borderColor = Colors.grey.shade300;
+                        Color textColor = Colors.black87;
+
+                        if (answered) {
+                          if (isCorrect) {
+                            bgColor = const Color(0xFFE8F5E9);
+                            borderColor = AppTheme.successColor;
+                          } else if (isSelected) {
+                            bgColor = const Color(0xFFFFEBEE);
+                            borderColor = AppTheme.errorColor;
+                          }
+                        } else if (isSelected) {
+                          bgColor = subject.color.withOpacity(0.1);
+                          borderColor = subject.color;
+                          textColor = subject.color;
+                        }
+
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              bottom: i == question.options.length - 1 ? 0 : 10,
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(20),
+                              onTap: answered
+                                  ? null
+                                  : () => setState(() => _selected = i),
+                              child: Container(
+                                alignment: Alignment.centerLeft,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: bgColor,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border:
+                                      Border.all(color: borderColor, width: 2),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: borderColor,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      alignment: Alignment.center,
+                                      child: Text(
+                                        String.fromCharCode(65 + i),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Text(
+                                        question.options[i],
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.3,
+                                          color: textColor,
+                                        ),
+                                      ),
+                                    ),
+                                    if (answered && isCorrect)
+                                      const Icon(Icons.check_circle,
+                                          color: AppTheme.successColor,
+                                          size: 28),
+                                    if (answered && isSelected && !isCorrect)
+                                      const Icon(Icons.cancel,
+                                          color: AppTheme.errorColor, size: 28),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
-              ],
+                  if (answered && question.explanation != null) ...[
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 76),
+                      child: SingleChildScrollView(
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF8E1),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.lightbulb,
+                                  color: Colors.amber, size: 22),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  question.explanation!,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
           Padding(
@@ -221,6 +283,7 @@ class _QuizScreenState extends State<QuizScreen> {
                           _revealed = true;
                         });
                       } else {
+                        _speech.stop();
                         if (_index + 1 == total) {
                           _finish();
                         } else {

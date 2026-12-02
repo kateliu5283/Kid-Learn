@@ -6,6 +6,8 @@ import 'package:kid_learn/curriculum/chinese/primer/kangxuan_primer.dart';
 import 'package:kid_learn/models/lesson.dart';
 import 'package:kid_learn/providers/progress_provider.dart';
 import 'package:kid_learn/screens/handwriting/handwriting_hub_screen.dart';
+import 'package:kid_learn/screens/lesson/lesson_study_screen.dart';
+import 'package:kid_learn/screens/lesson/open_lesson.dart';
 import 'package:kid_learn/screens/lesson_detail_screen.dart';
 import 'package:kid_learn/screens/quiz_screen.dart';
 import 'package:provider/provider.dart';
@@ -36,10 +38,33 @@ void main() {
     await tester.tap(find.text('生字手寫'));
     await tester.pumpAndSettle();
 
-    expect(find.text('康軒・貓咪'), findsOneWidget);
+    expect(find.text('康康・貓咪'), findsOneWidget);
     expect(find.text(lesson.writingPractice.first.char), findsWidgets);
     expect(find.text(lesson.writingPractice.first.zhuyin), findsOneWidget);
     expect(find.text('下一字'), findsOneWidget);
+  });
+
+  testWidgets('進入單元會直接打開預習，第一頁不是整篇課文', (tester) async {
+    final lesson = kKangxuanPrimerLessons.first;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => openLesson(context, lesson),
+            child: const Text('進入'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('進入'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('預習'), findsWidgets);
+    expect(find.text('一次看一點就好。看完按下面的大按鈕繼續。'), findsOneWidget);
+    expect(find.textContaining('小花貓在院子裡跑來跑去'), findsNothing);
+    expect(find.text('下一步'), findsOneWidget);
   });
 
   testWidgets('沒有生字的課程不出現手寫步驟', (tester) async {
@@ -79,20 +104,105 @@ void main() {
     expect(find.text(lesson.questions[1].prompt), findsOneWidget);
   });
 
+  testWidgets('手機上的四個選項會拉高，填滿題目下方', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final lesson = kKangxuanPrimerLessons.first;
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ProgressProvider(),
+        child: MaterialApp(home: QuizScreen(lesson: lesson)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final option in lesson.questions.first.options) {
+      final tile = find.ancestor(
+        of: find.text(option),
+        matching: find.byType(InkWell),
+      );
+      expect(tester.getSize(tile).height, greaterThan(70));
+    }
+
+    await tester.tap(find.text(lesson.questions.first.options.first));
+    await tester.pump();
+    await tester.tap(find.text('確認答案'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('開始學習用換頁讀課文', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final lesson = kKangxuanPrimerLessons.first;
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ProgressProvider(),
+        child: MaterialApp(home: LessonStudyScreen(lesson: lesson)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PageView), findsOneWidget);
+    expect(find.byType(ListView), findsNothing);
+    expect(find.text('下一頁'), findsOneWidget);
+    expect(find.textContaining('第 1 /'), findsOneWidget);
+    expect(find.text('課文'), findsOneWidget);
+    expect(find.textContaining('小花貓'), findsWidgets);
+    expect(find.textContaining('每個符號念三遍'), findsNothing);
+    expect(find.textContaining('先找聲母再找韻母'), findsNothing);
+
+    await tester.tap(find.text('下一頁'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('第 2 /'), findsOneWidget);
+    expect(find.text('上一頁'), findsOneWidget);
+  });
+
   testWidgets('一年級手寫首頁列出課本生字，並可打開該課', (tester) async {
     await _pump(tester, const HandwritingHubScreen());
     expect(find.text('課本生字'), findsOneWidget);
-    expect(find.text('康軒・貓咪'), findsOneWidget);
-    await tester.tap(find.text('康軒・貓咪'));
+    expect(find.text('康康・貓咪'), findsOneWidget);
+    expect(find.text('阿翰・手拉手'), findsNothing);
+    await tester.tap(find.text('康康・貓咪'));
     await tester.pumpAndSettle();
     expect(find.text('下一字'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(find.text('翰林・手拉手'), 400);
-    expect(find.text('翰林・手拉手'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('南一・踢踏踢'), 400);
-    expect(find.text('南一・踢踏踢'), findsOneWidget);
+    final list = find.byType(Scrollable).first;
+    await tester.tap(find.text('阿翰'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('阿翰・手拉手'),
+      400,
+      scrollable: list,
+    );
+    expect(find.text('阿翰・手拉手'), findsOneWidget);
+    await tester.tap(find.text('小南'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('小南・踢踏踢'),
+      400,
+      scrollable: list,
+    );
+    expect(find.text('小南・踢踏踢'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('108課綱・小一・學校生活'),
+      500,
+      scrollable: list,
+    );
+    expect(find.text('108課綱・小一・學校生活'), findsOneWidget);
+    await tester.drag(list, const Offset(0, -2400));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('108課綱・小二'), findsNothing);
+    expect(find.textContaining('108課綱・小四'), findsNothing);
+    expect(find.textContaining('108課綱・小六'), findsNothing);
   });
 }
 

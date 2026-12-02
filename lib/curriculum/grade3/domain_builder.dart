@@ -1,4 +1,5 @@
 import '../../models/lesson.dart';
+import '../pictures/lesson_pictures.dart';
 import '../../models/lesson_block.dart';
 import '../../models/question.dart';
 
@@ -100,6 +101,7 @@ $tip
     ],
     teachingBlocks: [
       LessonBlock(kind: LessonBlockKind.intro, text: opening),
+      ...lessonPictureBlocks(subjectId: subjectId, title: title, text: method),
       LessonBlock(kind: LessonBlockKind.paragraph, text: method),
       for (final p in points)
         LessonBlock(

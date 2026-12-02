@@ -4,24 +4,52 @@ import '../../curriculum/catalog.dart';
 import '../../curriculum/handwriting/character_sets.dart';
 import '../../curriculum/handwriting/lesson_writing.dart';
 import '../../curriculum/handwriting/stroke_templates.dart';
+import '../../models/lesson.dart';
 import '../../providers/progress_provider.dart';
 import 'handwriting_practice_screen.dart';
 import 'stroke_order_challenge_screen.dart';
 
-class HandwritingHubScreen extends StatelessWidget {
+class HandwritingHubScreen extends StatefulWidget {
   const HandwritingHubScreen({super.key});
+
+  @override
+  State<HandwritingHubScreen> createState() => _HandwritingHubScreenState();
+}
+
+class _HandwritingHubScreenState extends State<HandwritingHubScreen> {
+  TextbookPublisher? _publisher = TextbookPublisher.kangxuan;
+  Semester? _semester;
 
   @override
   Widget build(BuildContext context) {
     final grade = context.watch<ProgressProvider>().profile.grade;
-
-    // 依年級排序（和目前年級相近的排前面）
-    final lessonSets = writingSetsFor(
-      kLessons.where((lesson) => lesson.grade == grade),
-    );
-    final sorted = [...kCharacterSets]
-      ..sort((a, b) =>
-          (a.grade - grade).abs().compareTo((b.grade - grade).abs()));
+    final gradeLessons = kLessons
+        .where((lesson) =>
+            lesson.grade == grade &&
+            lesson.subjectId == 'chinese' &&
+            lesson.writingPractice.isNotEmpty)
+        .toList();
+    final hasPublisher = gradeLessons.any((lesson) => lesson.publisher != null);
+    final inSemester = gradeLessons.where((lesson) {
+      if (_semester != null && lesson.semester != _semester) return false;
+      return true;
+    }).toList();
+    final filtered = lessonsForPublisherView(
+      inSemester,
+      hasPublisher ? _publisher : null,
+    )..sort((a, b) {
+        final semCmp =
+            (a.semester?.index ?? 99).compareTo(b.semester?.index ?? 99);
+        if (semCmp != 0) return semCmp;
+        final partCmp = (a.part?.order ?? 99).compareTo(b.part?.order ?? 99);
+        if (partCmp != 0) return partCmp;
+        return (a.unit ?? 99).compareTo(b.unit ?? 99);
+      });
+    final lessonSets = writingSetsFor(filtered);
+    final sorted = [
+      for (final set in kCharacterSets)
+        if (set.grade == grade) set,
+    ];
 
     return Scaffold(
       appBar: AppBar(title: const Text('國字手寫練習')),
@@ -55,22 +83,114 @@ class HandwritingHubScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 18),
-          if (lessonSets.isNotEmpty) ...[
+          if (hasPublisher) ...[
             const Text(
               '課本生字',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
             ),
+            const SizedBox(height: 8),
+            _filterRow(
+              label: '課本',
+              children: [
+                _chip('全部', _publisher == null, () {
+                  setState(() => _publisher = null);
+                }),
+                for (final publisher in TextbookPublisher.values)
+                  _chip(publisher.label, _publisher == publisher, () {
+                    setState(() => _publisher = publisher);
+                  }),
+              ],
+            ),
+            const SizedBox(height: 6),
+            _filterRow(
+              label: '學期',
+              children: [
+                _chip('全部', _semester == null, () {
+                  setState(() => _semester = null);
+                }),
+                _chip('上學期', _semester == Semester.first, () {
+                  setState(() => _semester = Semester.first);
+                }),
+                _chip('下學期', _semester == Semester.second, () {
+                  setState(() => _semester = Semester.second);
+                }),
+              ],
+            ),
             const SizedBox(height: 10),
-            ...lessonSets.map((s) => _buildSetCard(context, s)),
+            if (lessonSets.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  '這個課本和學期還沒有生字練習',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              )
+            else
+              ...lessonSets.map((s) => _buildSetCard(context, s)),
             const SizedBox(height: 8),
           ],
           const Text(
-            '選擇字庫',
+            '通用字',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           ...sorted.map((s) => _buildSetCard(context, s)),
         ],
+      ),
+    );
+  }
+
+  Widget _filterRow({required String label, required List<Widget> children}) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 44,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Colors.grey,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final child in children) ...[
+                  child,
+                  const SizedBox(width: 6),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _chip(String text, bool selected, VoidCallback onTap) {
+    const color = Color(0xFFEF5350);
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          color: selected ? color : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: selected ? color : Colors.grey.shade300),
+        ),
+        child: Text(
+          text,
+          style: TextStyle(
+            fontSize: 13,
+            color: selected ? Colors.white : Colors.black87,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -174,7 +294,6 @@ class HandwritingHubScreen extends StatelessWidget {
                           Wrap(
                             spacing: 4,
                             children: set.characters
-                                .take(8)
                                 .map((c) => Text(
                                       c.char,
                                       style: TextStyle(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/lesson_block.dart';
 import '../services/lesson_content_parser.dart';
 import '../models/lesson.dart';
+import 'lesson_figure.dart';
+import '../curriculum/pictures/lesson_pictures.dart';
 
 /// 以圖文卡片呈現單元教學內容（課文、範例、步驟、注音等）。
 class LessonTeachingView extends StatelessWidget {
@@ -11,6 +13,8 @@ class LessonTeachingView extends StatelessWidget {
   /// 僅顯示前 N 個區塊（首頁預覽用）；null 表示全部。
   final int? maxBlocks;
   final bool showSectionLabels;
+  /// 已切好的這一頁區塊。有值時不再自行解析整課。
+  final List<LessonBlock>? blocks;
 
   const LessonTeachingView({
     super.key,
@@ -19,6 +23,7 @@ class LessonTeachingView extends StatelessWidget {
     this.compact = false,
     this.maxBlocks,
     this.showSectionLabels = true,
+    this.blocks,
   });
 
   static const _sectionIntro = {
@@ -37,7 +42,9 @@ class LessonTeachingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final allBlocks = LessonContentParser.blocksFor(lesson);
+    final parsed = this.blocks ??
+        withLessonPictures(lesson, LessonContentParser.blocksFor(lesson));
+    final allBlocks = parsed;
     if (allBlocks.isEmpty) {
       return _ParagraphCard(
         text: lesson.summary.isNotEmpty ? lesson.summary : lesson.content,
@@ -101,13 +108,16 @@ class LessonTeachingView extends StatelessWidget {
   }
 
   List<_TeachingSection> _groupSections(List<LessonBlock> blocks) {
+    final pictures = <LessonBlock>[];
     final intro = <LessonBlock>[];
     final focus = <LessonBlock>[];
     final doing = <LessonBlock>[];
     final think = <LessonBlock>[];
 
     for (final b in blocks) {
-      if (_sectionIntro.contains(b.kind)) {
+      if (b.kind == LessonBlockKind.figure) {
+        pictures.add(b);
+      } else if (_sectionIntro.contains(b.kind)) {
         intro.add(b);
       } else if (_sectionFocus.contains(b.kind)) {
         focus.add(b);
@@ -121,6 +131,9 @@ class LessonTeachingView extends StatelessWidget {
     }
 
     final out = <_TeachingSection>[];
+    if (pictures.isNotEmpty) {
+      out.add(_TeachingSection('看圖學', Icons.image_rounded, pictures));
+    }
     if (intro.isNotEmpty) {
       out.add(_TeachingSection('認識這一課', Icons.auto_stories_rounded, intro));
     }
@@ -211,6 +224,14 @@ class _BlockCard extends StatelessWidget {
         return _CompareCard(text: block.text, accent: accent, compact: compact);
       case LessonBlockKind.phonics:
         return _PhonicsGridCard(blocks: [block], accent: accent, compact: compact);
+      case LessonBlockKind.figure:
+        return LessonFigure(
+          kind: block.leading ?? 'parts',
+          title: block.title ?? '看圖',
+          caption: block.text,
+          detail: block.trailing,
+          accent: accent,
+        );
     }
   }
 }

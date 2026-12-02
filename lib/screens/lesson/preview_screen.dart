@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../curriculum/curriculum.dart';
 import '../../models/lesson.dart';
+import '../../services/lesson_content_quality.dart';
 import '../../services/lesson_teaching.dart';
+import '../../services/read_aloud.dart';
 import '../../widgets/kid_button.dart';
-import '../../widgets/lesson_teaching_view.dart';
+import '../../widgets/vocab_tile.dart';
 import 'lesson_study_screen.dart';
 
 /// 預習畫面：介紹課程內容、重點、關鍵字詞，幫助學習前建立預期。
@@ -18,24 +20,49 @@ class PreviewScreen extends StatefulWidget {
 
 class _PreviewScreenState extends State<PreviewScreen> {
   int _currentStep = 0;
+  final ReadAloud _speech = ReadAloud();
 
-  List<VocabItem> get _vocabulary =>
-      LessonTeaching.effectiveVocabulary(widget.lesson);
+  @override
+  void initState() {
+    super.initState();
+    _speech.onChange = () {
+      if (mounted) setState(() {});
+    };
+  }
+
+  @override
+  void dispose() {
+    _speech.dispose();
+    super.dispose();
+  }
+
+  List<String> get _objectives =>
+      LessonContentQuality.filterObjectives(widget.lesson.objectives);
+
+  List<String> get _keyPoints =>
+      LessonTeaching.effectiveKeyPoints(widget.lesson);
 
   @override
   Widget build(BuildContext context) {
     final subject = subjectById(widget.lesson.subjectId);
     final steps = <_Step>[
       _Step(
-        title: '課文內容',
-        icon: Icons.menu_book_rounded,
-        builder: () => _buildContentPreview(subject.color),
+        title: '預習',
+        icon: Icons.flag_rounded,
+        builder: () => _buildGoal(subject.color),
       ),
-      if (_vocabulary.isNotEmpty)
+      if (_keyPoints.isNotEmpty)
+        _Step(
+          title: '重點',
+          icon: Icons.star_rounded,
+          builder: () => _buildKeyPoints(subject.color),
+        ),
+      if (LessonTeaching.showsVocabulary(widget.lesson) &&
+          LessonTeaching.effectiveVocabulary(widget.lesson).isNotEmpty)
         _Step(
           title: '重要字詞',
-          icon: Icons.auto_stories_rounded,
-          builder: () => _buildVocab(subject.color),
+          icon: Icons.menu_book_rounded,
+          builder: () => _buildVocabulary(subject.color),
         ),
     ];
 
@@ -80,16 +107,45 @@ class _PreviewScreenState extends State<PreviewScreen> {
     );
   }
 
-  Widget _buildContentPreview(Color color) {
+  Widget _buildGoal(Color color) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const _StartHint(),
+        const SizedBox(height: 14),
         _LessonCoverCard(lesson: widget.lesson),
-        const SizedBox(height: 16),
-        LessonTeachingView(
-          lesson: widget.lesson,
-          accent: color,
-          compact: true,
+        if (_objectives.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          ..._objectives.map(
+            (text) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _PreviewPointCard(
+                text: text,
+                color: color,
+                icon: Icons.check_rounded,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildKeyPoints(Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _StartHint(),
+        const SizedBox(height: 14),
+        ..._keyPoints.map(
+          (text) => Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _PreviewPointCard(
+              text: text,
+              color: color,
+              icon: Icons.star_rounded,
+            ),
+          ),
         ),
       ],
     );
@@ -117,68 +173,37 @@ class _PreviewScreenState extends State<PreviewScreen> {
     );
   }
 
-  Widget _buildVocab(Color color) {
+  Widget _buildVocabulary(Color color) {
+    final words = LessonTeaching.effectiveVocabulary(widget.lesson);
+    final english = widget.lesson.subjectId == 'english';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: _vocabulary.map((v) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+      children: [
+        const _StartHint(),
+        const SizedBox(height: 14),
+        for (final vocab in words)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: VocabTile(
+              vocab: vocab,
+              color: color,
+              speaking: _speech.activeId == vocab.term,
+              onSpeak: english
+                  ? () {
+                      final example = (vocab.example ?? '').trim();
+                      final text = example.isEmpty
+                          ? vocab.term
+                          : '${vocab.term}. $example';
+                      _speech.toggle(
+                        id: vocab.term,
+                        text: text,
+                        english: true,
+                      );
+                    }
+                  : null,
+            ),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  v.term,
-                  style: TextStyle(
-                    color: color,
-                    fontSize: v.term.length > 2 ? 16 : 22,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      v.meaning,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (v.example != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        v.example!,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade600,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        );
-      }).toList(),
+      ],
     );
   }
 
@@ -209,12 +234,11 @@ class _PreviewScreenState extends State<PreviewScreen> {
               flex: 2,
               child: KidButton(
                 label: isLast ? '開始學習' : '下一步',
-                icon: isLast
-                    ? Icons.play_arrow_rounded
-                    : Icons.arrow_forward,
+                icon: isLast ? Icons.play_arrow_rounded : Icons.arrow_forward,
                 color: color,
                 expanded: true,
                 onPressed: () {
+                  _speech.stop();
                   if (isLast) {
                     Navigator.of(context).pushReplacement(
                       MaterialPageRoute(
@@ -241,6 +265,80 @@ class _Step {
   final Widget Function() builder;
 
   _Step({required this.title, required this.icon, required this.builder});
+}
+
+class _StartHint extends StatelessWidget {
+  const _StartHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E1),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFFE082)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.touch_app_rounded, color: Color(0xFFF9A825), size: 28),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '一次看一點就好。看完按下面的大按鈕繼續。',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PreviewPointCard extends StatelessWidget {
+  final String text;
+  final Color color;
+  final IconData icon;
+
+  const _PreviewPointCard({
+    required this.text,
+    required this.color,
+    required this.icon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// 預習時用的課程封面卡片

@@ -39,11 +39,11 @@ void main() {
       '紅紅的春',
     ]);
 
-    expect(kKangxuanPrimerLessons.first.editionLabel, '康軒 · 1上 首冊 第 1 課');
-    expect(kKangxuanBookLessons.first.editionLabel, '康軒 · 1上 第一冊 入門');
-    expect(kKangxuanBookLessons[1].editionLabel, '康軒 · 1上 第一冊 第 1 課');
-    expect(kHanlinBookLessons.first.editionLabel, '翰林 · 1上 第一冊 第 1 課');
-    expect(kNaniBookLessons[1].editionLabel, '南一 · 1上 第一冊 第 1 課');
+    expect(kKangxuanPrimerLessons.first.editionLabel, '康康 · 1上 首冊 第 1 課');
+    expect(kKangxuanBookLessons.first.editionLabel, '康康 · 1上 第一冊 入門');
+    expect(kKangxuanBookLessons[1].editionLabel, '康康 · 1上 第一冊 第 1 課');
+    expect(kHanlinBookLessons.first.editionLabel, '阿翰 · 1上 第一冊 第 1 課');
+    expect(kNaniBookLessons[1].editionLabel, '小南 · 1上 第一冊 第 1 課');
 
     final books = [
       ...kKangxuanBookLessons,

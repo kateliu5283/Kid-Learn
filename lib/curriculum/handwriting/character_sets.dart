@@ -32,7 +32,7 @@ class CharacterItem {
   });
 }
 
-/// 全部字庫（年級 1–6；[grade] 供首頁依學生年級排序）。
+/// 全部字庫（年級 1–6）。手寫首頁只列出學生目前年級。
 const List<CharacterSet> kCharacterSets = [
   // ── 小一 ─────────────────────────────────────────
   CharacterSet(

@@ -19,7 +19,7 @@ void main() {
     expect(kNaniMathBook8Lessons, hasLength(10));
 
     expect(kKangxuanMathBook7Lessons.first.title, '一億以內的數');
-    expect(kKangxuanMathBook7Lessons.first.editionLabel, '康軒 · 4上 第 1 單元');
+    expect(kKangxuanMathBook7Lessons.first.editionLabel, '康康 · 4上 第 1 單元');
     expect(kKangxuanMathBook8Lessons.last.title, '立方公分');
     expect(kHanlinMathBook7Lessons.last.title, '統計圖表');
     expect(kHanlinMathBook8Lessons.first.title, '概數');
@@ -27,7 +27,7 @@ void main() {
     expect(kNaniMathBook7Lessons.last.title, '長度');
     expect(kNaniMathBook8Lessons.first.title, '多位數的乘與除');
     expect(kNaniMathBook8Lessons.last.title, '立方公分');
-    expect(kNaniMathBook8Lessons.last.editionLabel, '南一 · 4下 第 10 單元');
+    expect(kNaniMathBook8Lessons.last.editionLabel, '小南 · 4下 第 10 單元');
     expect(kKangxuanMathBook7Lessons.first.id, 'cl-m-4-1-kx-u01');
     expect(kNaniMathBook8Lessons.last.id, 'cl-m-4-2-ny-u10');
 

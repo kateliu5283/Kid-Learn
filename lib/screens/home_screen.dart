@@ -8,7 +8,7 @@ import '../models/lesson.dart';
 import '../widgets/subject_card.dart';
 import '../widgets/progress_ring.dart';
 import 'lesson_list_screen.dart';
-import 'lesson_detail_screen.dart';
+import 'lesson/open_lesson.dart';
 import 'games/memory_match_game.dart';
 import 'games/math_blitz_game.dart';
 import 'games/word_rain_game.dart';
@@ -333,13 +333,7 @@ class HomeScreen extends StatelessWidget {
     return Card(
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => LessonDetailScreen(lesson: todayLesson),
-            ),
-          );
-        },
+        onTap: () => openLesson(context, todayLesson),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(

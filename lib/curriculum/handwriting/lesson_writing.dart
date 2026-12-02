@@ -9,7 +9,8 @@ CharacterSet? writingSetFor(Lesson lesson) {
   return CharacterSet(
     id: 'hw-${lesson.id}',
     name: name,
-    description: '本課生字 ${lesson.writingPractice.length} 個，可描寫、可評分',
+    description:
+        '${lesson.editionLabel}　${lesson.writingPractice.length} 個生字',
     grade: lesson.grade,
     characters: [
       for (final glyph in lesson.writingPractice)

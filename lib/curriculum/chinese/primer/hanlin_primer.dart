@@ -770,7 +770,7 @@ final List<Lesson> kHanlinPrimerLessons = [
       SymbolCue('ㄩㄥ', '用', 'ㄩㄥˋ'),
     ],
     objectives: const [
-      '能混合拼讀翰林首冊學過的符號',
+      '能混合拼讀首冊學過的符號',
       '能認讀 ㄅ，並舉出爸、不、八',
       '能用完整句複述一課的重點',
     ],

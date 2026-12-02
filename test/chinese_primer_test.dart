@@ -155,7 +155,7 @@ void main() {
       (l) => l.grade == 1 && l.writingPractice.isNotEmpty,
     );
     expect(grade1.length, withWriting.length);
-    expect(grade1.first.name, '康軒・貓咪');
+    expect(grade1.first.name, '康康・貓咪');
     final grade2 = writingSetsFor(kLessons.where((l) => l.grade == 2));
     expect(grade2, hasLength(72));
     expect(grade2.every((set) => set.characters.length >= 8), isTrue);

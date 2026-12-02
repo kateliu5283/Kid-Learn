@@ -50,10 +50,10 @@ void main() {
       '上臺說故事',
     ]);
 
-    expect(kKangxuanBook2Lessons.first.editionLabel, '康軒 · 1下 第二冊 第 1 課');
-    expect(kKangxuanBook2Lessons[3].editionLabel, '康軒 · 1下 第二冊 第 4 課');
-    expect(kNaniBook2Lessons.first.editionLabel, '南一 · 1下 第二冊 第 1 課');
-    expect(kHanlinBook2Lessons.last.editionLabel, '翰林 · 1下 第二冊 第 12 課');
+    expect(kKangxuanBook2Lessons.first.editionLabel, '康康 · 1下 第二冊 第 1 課');
+    expect(kKangxuanBook2Lessons[3].editionLabel, '康康 · 1下 第二冊 第 4 課');
+    expect(kNaniBook2Lessons.first.editionLabel, '小南 · 1下 第二冊 第 1 課');
+    expect(kHanlinBook2Lessons.last.editionLabel, '阿翰 · 1下 第二冊 第 12 課');
 
     final books = [
       ...kKangxuanBook2Lessons,

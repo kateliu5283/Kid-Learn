@@ -42,9 +42,9 @@ void main() {
       '時間',
     ]);
 
-    expect(kKangxuanMathBookLessons.first.editionLabel, '康軒 · 1上 第 1 單元');
-    expect(kHanlinMathBookLessons[5].editionLabel, '翰林 · 1上 第 6 單元');
-    expect(kNaniMathBookLessons.last.editionLabel, '南一 · 1上 第 9 單元');
+    expect(kKangxuanMathBookLessons.first.editionLabel, '康康 · 1上 第 1 單元');
+    expect(kHanlinMathBookLessons[5].editionLabel, '阿翰 · 1上 第 6 單元');
+    expect(kNaniMathBookLessons.last.editionLabel, '小南 · 1上 第 9 單元');
 
     final books = [
       ...kKangxuanMathBookLessons,

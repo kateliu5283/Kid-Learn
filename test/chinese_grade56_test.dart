@@ -48,8 +48,35 @@ void main() {
     expect(kHanlinBook12Lessons.last.title, '雛鳥試飛');
     expect(kNaniBook12Lessons.last.title, '每一個孩子都有一條自己的小路');
 
-    expect(kKangxuanBook9Lessons.first.editionLabel, '康軒 · 5上 第九冊 第 1 課');
-    expect(kNaniBook12Lessons.last.editionLabel, '南一 · 6下 第十二冊 第 9 課');
+    final grade5Unit1 = [
+      kKangxuanBook9Lessons.first,
+      kHanlinBook9Lessons.first,
+      kNaniBook9Lessons.first,
+      kKangxuanBook10Lessons.first,
+      kHanlinBook10Lessons.first,
+      kNaniBook10Lessons.first,
+    ];
+    final unit1Passages = grade5Unit1
+        .map((lesson) => lesson.content.split('生字：').first)
+        .toList();
+    expect(unit1Passages.toSet().length, grade5Unit1.length);
+    expect(
+      unit1Passages.where((passage) => passage.contains('短文裡有')).length,
+      0,
+    );
+    expect(
+      kKangxuanBook9Lessons.first.writingPractice.map((g) => g.char).join(),
+      isNot(
+        kHanlinBook9Lessons.first.writingPractice.map((g) => g.char).join(),
+      ),
+    );
+    expect(
+      kHanlinBook9Lessons.first.writingPractice.map((g) => g.char).join(),
+      isNot(kNaniBook9Lessons.first.writingPractice.map((g) => g.char).join()),
+    );
+
+    expect(kKangxuanBook9Lessons.first.editionLabel, '康康 · 5上 第九冊 第 1 課');
+    expect(kNaniBook12Lessons.last.editionLabel, '小南 · 6下 第十二冊 第 9 課');
     expect(kKangxuanBook9Lessons.first.id, 'cl-c-5-1-kx-v9-01');
     expect(kNaniBook12Lessons.last.id, 'cl-c-6-2-ny-v12-09');
 
@@ -99,6 +126,22 @@ void main() {
       );
       final prompts = lesson.questions.map((q) => q.prompt).toList();
       expect(prompts.toSet().length, prompts.length, reason: lesson.id);
+      final zhuyinCount = prompts
+          .where((prompt) =>
+              prompt.contains('注音') ||
+              prompt.contains('聲調') ||
+              prompt.contains('念「'))
+          .length;
+      expect(zhuyinCount, 0, reason: lesson.id);
+      expect(prompts.where((prompt) => prompt.contains('有幾畫')), isEmpty,
+          reason: lesson.id);
+      expect(prompts, isNot(contains('短文說今天讀的故事叫什麼？')),
+          reason: lesson.id);
+      expect(
+        prompts.where((prompt) => prompt.contains('意思')).length,
+        greaterThanOrEqualTo(8),
+        reason: lesson.id,
+      );
       for (final q in lesson.questions) {
         expect(q.options.length, 4, reason: q.prompt);
         expect(q.options.toSet().length, 4, reason: q.prompt);
@@ -109,7 +152,33 @@ void main() {
         expect(vocab.example, contains(vocab.term), reason: lesson.id);
       }
       expect(writingSetFor(lesson), isNotNull);
+      final seen = <String>{};
+      for (final rune in lesson.title.runes) {
+        final ch = String.fromCharCode(rune);
+        final code = ch.codeUnitAt(0);
+        if (code < 0x4E00 || code > 0x9FFF || !seen.add(ch)) continue;
+        expect(
+          lesson.writingPractice.map((g) => g.char),
+          contains(ch),
+          reason: '${lesson.id} 缺課名用字 $ch',
+        );
+      }
     }
+
+    final mosquito = kKangxuanBook9Lessons.first;
+    expect(
+      mosquito.writingPractice.map((g) => g.char).take(4).toList(),
+      ['蚊', '帳', '大', '使'],
+    );
+    final between = kHanlinBook9Lessons.first;
+    expect(
+      between.writingPractice.map((g) => g.char),
+      containsAll(['你', '我', '之', '間']),
+    );
+    expect(
+      mosquito.writingPractice.map((g) => g.char).toSet(),
+      isNot(equals(between.writingPractice.map((g) => g.char).toSet())),
+    );
 
     expect(
       kLessons.where(
@@ -128,5 +197,20 @@ void main() {
 
     final allIds = kLessons.map((l) => l.id).toList();
     expect(allIds.toSet().length, allIds.length);
+
+    final shared = <String, List<String>>{};
+    for (final lesson in kLessons.where(
+      (item) => item.subjectId == 'chinese' && item.publisher != null,
+    )) {
+      final body = lesson.content
+          .split('生字：')
+          .first
+          .replaceAll(lesson.title, '〈課名〉')
+          .replaceAll(RegExp(r'\s+'), '');
+      final key = '${lesson.grade}|${lesson.semester}|${lesson.unit}|$body';
+      shared.putIfAbsent(key, () => []).add('${lesson.publisher!.label} ${lesson.title}');
+    }
+    final clashes = shared.entries.where((entry) => entry.value.length > 1);
+    expect(clashes, isEmpty, reason: clashes.map((e) => e.value.join(' / ')).join('\n'));
   });
 }

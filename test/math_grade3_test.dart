@@ -19,10 +19,10 @@ void main() {
     expect(kNaniMathBook6Lessons, hasLength(10));
 
     expect(kKangxuanMathBook5Lessons.first.title, '10000 以內的數');
-    expect(kKangxuanMathBook5Lessons.first.editionLabel, '康軒 · 3上 第 1 單元');
+    expect(kKangxuanMathBook5Lessons.first.editionLabel, '康康 · 3上 第 1 單元');
     expect(kHanlinMathBook5Lessons.last.title, '列表與規律');
     expect(kNaniMathBook6Lessons.last.title, '報讀表格');
-    expect(kNaniMathBook6Lessons.last.editionLabel, '南一 · 3下 第 10 單元');
+    expect(kNaniMathBook6Lessons.last.editionLabel, '小南 · 3下 第 10 單元');
     expect(kKangxuanMathBook5Lessons.first.id, 'cl-m-3-1-kx-u01');
     expect(kNaniMathBook6Lessons.last.id, 'cl-m-3-2-ny-u10');
 

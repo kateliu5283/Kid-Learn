@@ -3,6 +3,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../curriculum/curriculum.dart';
+import '../../curriculum/math/division_progress.dart';
 import '../../models/lesson.dart';
 import '../../models/question.dart';
 import '../../providers/progress_provider.dart';
@@ -13,6 +14,8 @@ import '../../services/remote_question_repository.dart';
 import '../../widgets/kid_button.dart';
 import '../../widgets/lesson_teaching_view.dart';
 import '../../services/lesson_teaching.dart';
+import '../../services/read_aloud.dart';
+import '../../widgets/vocab_tile.dart';
 
 /// 複習畫面：摘要重點 + 綜合題（該課題目 + 延伸題庫），幫助鞏固記憶。
 /// 若 lesson 為 null，表示「每日複習」：從學過的課程混合出題。
@@ -46,34 +49,67 @@ class _ReviewScreenState extends State<ReviewScreen> {
   bool _finished = false;
   bool _showIntro = true;
   final List<int> _selectedIndexes = [];
+  final ReadAloud _speech = ReadAloud();
 
   @override
   void initState() {
     super.initState();
+    _speech.onChange = () {
+      if (mounted) setState(() {});
+    };
     _questions = _buildQuestions();
+  }
+
+  @override
+  void dispose() {
+    _speech.dispose();
+    _confetti.dispose();
+    super.dispose();
   }
 
   List<Question> _buildQuestions() {
     final rnd = Random();
     final remoteRepo = _safeRemoteRepo();
 
+    final progress = context.read<ProgressProvider>();
+    bool studied(String lessonId) {
+      final record = progress.progressOf(lessonId);
+      return record.completed || record.lastStudiedAt != null;
+    }
+
     if (widget.lesson != null) {
       final l = widget.lesson!;
-      final extra = getReviewPool(l.subjectId, l.grade);
-      final remote = remoteRepo?.questionsFor(
-            subject: l.subjectId,
+      final allowDivision = lessonIntroducesDivision(l) ||
+          hasReachedDivision(
+            lessons: kLessons,
             grade: l.grade,
-            count: 20,
-          ) ??
-          const <Question>[];
+            hasStudied: studied,
+          );
+      final extra = _gatedPool(
+        getReviewPool(l.subjectId, l.grade),
+        allowDivision: allowDivision,
+      );
+      final remote = _gatedPool(
+        remoteRepo?.questionsFor(
+              subject: l.subjectId,
+              grade: l.grade,
+              count: 20,
+            ) ??
+            const <Question>[],
+        allowDivision: allowDivision,
+      );
       final combined = [...l.questions, ...extra, ...remote];
       combined.shuffle(rnd);
       return combined.take(min(10, combined.length)).toList();
     }
     // 每日複習
-    final progress = context.read<ProgressProvider>();
     final profile = progress.profile;
     final grade = widget.grade ?? profile.grade;
+    final allowDivision = hasReachedDivision(
+      lessons: kLessons,
+      grade: grade,
+      hasStudied: studied,
+    );
 
     final pool = <Question>[];
     // 1. 從已學過的課程抽題
@@ -91,21 +127,37 @@ class _ReviewScreenState extends State<ReviewScreen> {
         ? [widget.subjectId!]
         : kSubjects.map((s) => s.id);
     for (final sid in subjectIds) {
-      pool.addAll(getReviewPool(sid, grade));
+      pool.addAll(_gatedPool(
+        getReviewPool(sid, grade),
+        allowDivision: allowDivision,
+      ));
     }
     // 3. 再加上遠端題庫（若有載入）
     if (remoteRepo != null) {
       for (final sid in subjectIds) {
-        pool.addAll(remoteRepo.questionsFor(
-          subject: sid,
-          grade: grade,
-          count: 20,
+        pool.addAll(_gatedPool(
+          remoteRepo.questionsFor(
+            subject: sid,
+            grade: grade,
+            count: 20,
+          ),
+          allowDivision: allowDivision,
         ));
       }
     }
 
     pool.shuffle(rnd);
     return pool.take(min(10, pool.length)).toList();
+  }
+
+  List<Question> _gatedPool(
+    List<Question> questions, {
+    required bool allowDivision,
+  }) {
+    return gateDivisionQuestions(
+      questions,
+      allowDivision: allowDivision,
+    );
   }
 
   RemoteQuestionRepository? _safeRemoteRepo() {
@@ -115,12 +167,6 @@ class _ReviewScreenState extends State<ReviewScreen> {
     } catch (_) {
       return null;
     }
-  }
-
-  @override
-  void dispose() {
-    _confetti.dispose();
-    super.dispose();
   }
 
   void _answer(int idx) {
@@ -136,6 +182,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   void _next() async {
+    _speech.stop();
     if (_currentIdx < _questions.length - 1) {
       setState(() {
         _currentIdx++;
@@ -293,39 +340,27 @@ class _ReviewScreenState extends State<ReviewScreen> {
             const Text('重要字詞',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: LessonTeaching.effectiveVocabulary(lesson)
-                  .map((v) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              v.term,
-                              style: TextStyle(
-                                color: color,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            Text(
-                              v.meaning,
-                              style: const TextStyle(fontSize: 12),
-                            ),
-                          ],
-                        ),
-                      ))
-                  .toList(),
-            ),
+            for (final vocab in LessonTeaching.effectiveVocabulary(lesson))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: VocabTile(
+                  vocab: vocab,
+                  color: color,
+                  speaking: _speech.activeId == 'word-${vocab.term}',
+                  onSpeak: lesson.subjectId == 'english'
+                      ? () {
+                          final example = (vocab.example ?? '').trim();
+                          _speech.toggle(
+                            id: 'word-${vocab.term}',
+                            text: example.isEmpty
+                                ? vocab.term
+                                : '${vocab.term}. $example',
+                            english: true,
+                          );
+                        }
+                      : null,
+                ),
+              ),
           ],
           const SizedBox(height: 24),
           KidButton(
@@ -343,6 +378,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   Widget _buildQuiz(Color color) {
     final q = _questions[_currentIdx];
     final progress = (_currentIdx + 1) / _questions.length;
+    final script = listeningScript(q.prompt, q.options);
 
     return Scaffold(
       appBar: AppBar(
@@ -358,143 +394,193 @@ class _ReviewScreenState extends State<ReviewScreen> {
             valueColor: AlwaysStoppedAnimation<Color>(color),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Colors.grey.shade200),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Q${_currentIdx + 1}',
-                            style: TextStyle(
-                              color: color,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxHeight: 140),
+                    child: SingleChildScrollView(
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: Colors.grey.shade200),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            q.prompt,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              height: 1.5,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                'Q${_currentIdx + 1}',
+                                style: TextStyle(
+                                  color: color,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                q.prompt,
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  ...List.generate(q.options.length, (i) {
-                    final selected = _selected == i;
-                    final isCorrect = q.correctIndex == i;
-                    Color borderColor = Colors.grey.shade300;
-                    Color bgColor = Colors.white;
-                    if (_revealed) {
-                      if (isCorrect) {
-                        borderColor = const Color(0xFF43A047);
-                        bgColor = const Color(0xFFE8F5E9);
-                      } else if (selected) {
-                        borderColor = const Color(0xFFE53935);
-                        bgColor = const Color(0xFFFFEBEE);
-                      }
-                    } else if (selected) {
-                      borderColor = color;
-                      bgColor = color.withValues(alpha: 0.08);
-                    }
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(14),
-                        onTap: () => _answer(i),
+                  if (script.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () => _speech.toggle(
+                          id: 'q-${q.id}',
+                          text: script,
+                          english: true,
+                        ),
+                        icon: Icon(
+                          _speech.activeId == 'q-${q.id}'
+                              ? Icons.stop_circle
+                              : Icons.volume_up_rounded,
+                          color: color,
+                        ),
+                        label: Text(
+                          _speech.activeId == 'q-${q.id}' ? '停止' : '聽一聽',
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: Column(
+                      children: List.generate(q.options.length, (i) {
+                        final selected = _selected == i;
+                        final isCorrect = q.correctIndex == i;
+                        Color borderColor = Colors.grey.shade300;
+                        Color bgColor = Colors.white;
+                        if (_revealed) {
+                          if (isCorrect) {
+                            borderColor = const Color(0xFF43A047);
+                            bgColor = const Color(0xFFE8F5E9);
+                          } else if (selected) {
+                            borderColor = const Color(0xFFE53935);
+                            bgColor = const Color(0xFFFFEBEE);
+                          }
+                        } else if (selected) {
+                          borderColor = color;
+                          bgColor = color.withValues(alpha: 0.08);
+                        }
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              bottom: i == q.options.length - 1 ? 0 : 10,
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(18),
+                              onTap: () => _answer(i),
+                              child: Container(
+                                alignment: Alignment.centerLeft,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                decoration: BoxDecoration(
+                                  color: bgColor,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border:
+                                      Border.all(color: borderColor, width: 2),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 44,
+                                      height: 44,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: borderColor,
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      child: Text(
+                                        String.fromCharCode(65 + i),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Text(
+                                        q.options[i],
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_revealed && isCorrect)
+                                      const Icon(Icons.check_circle,
+                                          color: Color(0xFF43A047), size: 28),
+                                    if (_revealed && selected && !isCorrect)
+                                      const Icon(Icons.cancel,
+                                          color: Color(0xFFE53935), size: 28),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ),
+                  if (_revealed && q.explanation != null) ...[
+                    const SizedBox(height: 10),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 76),
+                      child: SingleChildScrollView(
                         child: Container(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: bgColor,
-                            borderRadius: BorderRadius.circular(14),
-                            border:
-                                Border.all(color: borderColor, width: 2),
+                            color: Colors.amber.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.amber.shade200),
                           ),
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 28,
-                                height: 28,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: borderColor,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Text(
-                                  String.fromCharCode(65 + i),
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
+                              const Icon(Icons.lightbulb,
+                                  color: Colors.amber, size: 20),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  q.options[i],
-                                  style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w600),
+                                  q.explanation!,
+                                  style: const TextStyle(height: 1.4),
                                 ),
                               ),
-                              if (_revealed && isCorrect)
-                                const Icon(Icons.check_circle,
-                                    color: Color(0xFF43A047)),
-                              if (_revealed && selected && !isCorrect)
-                                const Icon(Icons.cancel,
-                                    color: Color(0xFFE53935)),
                             ],
                           ),
                         ),
-                      ),
-                    );
-                  }),
-                  if (_revealed && q.explanation != null) ...[
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber.shade200),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.lightbulb,
-                              color: Colors.amber, size: 20),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              q.explanation!,
-                              style: const TextStyle(height: 1.5),
-                            ),
-                          ),
-                        ],
                       ),
                     ),
                   ],

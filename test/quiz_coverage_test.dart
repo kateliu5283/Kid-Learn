@@ -61,6 +61,58 @@ void main() {
     }
   });
 
+  test('五年級自然和社會的補題要能分辨同課概念', () {
+    const junk = [
+      '只要猜題目就好',
+      '跳過不讀也能學會',
+      '這句和本課無關',
+      '把課文全部倒過來念',
+      '沒有出處的說法就當成事實',
+      '不同看法都不用尊重',
+      '用眼睛直視太陽',
+      '觀察結果可以自己編',
+    ];
+    final lessons = kLessons.where(
+      (lesson) =>
+          lesson.grade == 5 &&
+          (lesson.subjectId == 'science' ||
+              lesson.id == 'so-g5-1-kx-u02'),
+    );
+    expect(lessons, isNotEmpty);
+    for (final lesson in lessons) {
+      final padded =
+          lesson.questions.where((q) => q.id.contains('-extra')).toList();
+      expect(padded, isNotEmpty, reason: lesson.id);
+      for (final question in padded) {
+        for (final option in question.options) {
+          expect(junk, isNot(contains(option)),
+              reason: '${lesson.id} ${question.prompt} $option');
+        }
+      }
+    }
+
+    final nature = kLessons.firstWhere((lesson) => lesson.id == 'sc-g5-1-kx-u01');
+    final shadow = nature.questions.firstWhere(
+      (q) => q.prompt == '「影子」的意思最接近？',
+    );
+    expect(shadow.options, contains('光線被擋住形成的暗影'));
+    expect(
+      shadow.options.where((option) => option != '光線被擋住形成的暗影'),
+      everyElement(predicate<String>((option) {
+        return nature.vocabulary.any((item) => item.meaning == option) ||
+            nature.keyPoints.contains(option) ||
+            nature.vocabulary.any((item) => item.example == option);
+      })),
+    );
+
+    final social = kLessons.firstWhere((lesson) => lesson.id == 'so-g5-1-kx-u02');
+    final quake = social.questions.firstWhere(
+      (q) => q.prompt == '「地震」的意思最接近？',
+    );
+    expect(quake.options, contains('地面突然震動'));
+    expect(quake.options, isNot(contains('只要猜題目就好')));
+  });
+
   test('各科各年級延伸題庫至少 20 題', () {
     const subjects = [
       'chinese',

@@ -18,9 +18,9 @@ void main() {
     expect(kHanlinMathBook4Lessons, hasLength(10));
     expect(kNaniMathBook4Lessons, hasLength(10));
 
-    expect(kKangxuanMathBook3Lessons.first.editionLabel, '康軒 · 2上 第 1 單元');
-    expect(kHanlinMathBook3Lessons.last.editionLabel, '翰林 · 2上 第 10 單元');
-    expect(kNaniMathBook4Lessons.first.editionLabel, '南一 · 2下 第 1 單元');
+    expect(kKangxuanMathBook3Lessons.first.editionLabel, '康康 · 2上 第 1 單元');
+    expect(kHanlinMathBook3Lessons.last.editionLabel, '阿翰 · 2上 第 10 單元');
+    expect(kNaniMathBook4Lessons.first.editionLabel, '小南 · 2下 第 1 單元');
     expect(kKangxuanMathBook3Lessons.first.id, 'cl-m-2-1-kx-u01');
     expect(kNaniMathBook4Lessons.last.id, 'cl-m-2-2-ny-u10');
 

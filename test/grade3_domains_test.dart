@@ -141,7 +141,7 @@ void main() {
 
     expect(
       kLessons.where((l) => l.id == 'sc-g3-1-kx-u01').single.editionLabel,
-      '康軒 · 3上 第 1 單元',
+      '康康 · 3上 第 1 單元',
     );
     final allIds = kLessons.map((l) => l.id).toList();
     expect(allIds.toSet().length, allIds.length);

@@ -28,6 +28,9 @@ enum LessonBlockKind {
 
   /// 比較（多 vs 少、大 vs 小）
   compare,
+
+  /// 圖示：用色條、格子說明，不靠長文。
+  figure,
 }
 
 /// 單一課程教學區塊

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../curriculum/curriculum.dart';
+import '../../curriculum/math/division_progress.dart';
 import '../../providers/progress_provider.dart';
 import '../../services/remote_question_repository.dart';
 import 'review_screen.dart';
@@ -13,6 +14,14 @@ class DailyReviewHub extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = context.watch<ProgressProvider>();
     final grade = progress.profile.grade;
+    final allowDivision = hasReachedDivision(
+      lessons: kLessons,
+      grade: grade,
+      hasStudied: (lessonId) {
+        final record = progress.progressOf(lessonId);
+        return record.completed || record.lastStudiedAt != null;
+      },
+    );
     final remote = _safeRemote(context);
 
     return Scaffold(
@@ -108,7 +117,10 @@ class DailyReviewHub extends StatelessWidget {
             final completed = subjectLessons
                 .where((l) => progress.progressOf(l.id).completed)
                 .length;
-            final pool = getReviewPool(s.id, grade);
+            final pool = gateDivisionQuestions(
+              getReviewPool(s.id, grade),
+              allowDivision: allowDivision,
+            );
             final totalQ = pool.length +
                 subjectLessons.fold<int>(
                     0, (sum, l) => sum + l.questions.length);

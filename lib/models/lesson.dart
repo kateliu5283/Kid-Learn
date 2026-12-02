@@ -28,11 +28,11 @@ enum Semester {
   const Semester(this.label);
 }
 
-/// 國小教科書版本。一到四年級的國語、數學會依版本分單元。
+/// 國小教科書版本。畫面上用代稱，不顯示出版社全名。
 enum TextbookPublisher {
-  kangxuan('康軒', 'kx'),
-  hanlin('翰林', 'hl'),
-  nani('南一', 'ny');
+  kangxuan('康康', 'kx'),
+  hanlin('阿翰', 'hl'),
+  nani('小南', 'ny');
 
   final String label;
   final String code;
@@ -147,7 +147,7 @@ class Lesson {
     this.writingPractice = const [],
   });
 
-  /// 顯示用標籤：例如「康軒 · 1上 首冊 第 3 課」或「108 課綱 · 1下 第 2 單元」
+  /// 顯示用標籤：例如「康康 · 1上 首冊 第 3 課」或「108 課綱 · 1下 第 2 單元」
   String get editionLabel {
     final sb = StringBuffer();
     if (publisher != null) {

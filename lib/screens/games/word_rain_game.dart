@@ -7,12 +7,14 @@ import '../../services/learning_record_sync.dart';
 import '../../services/learning_records_api.dart' show LearningActivityTypes;
 
 enum _RainLevel {
-  easy('簡單', 2.0, Duration(seconds: 4)),
-  normal('中等', 1.5, Duration(seconds: 3)),
-  hard('困難', 1.0, Duration(milliseconds: 2200));
+  easy('簡單', 6.5, Duration(milliseconds: 5500)),
+  normal('中等', 5.0, Duration(milliseconds: 4200)),
+  hard('困難', 3.6, Duration(milliseconds: 3000));
 
   final String label;
-  final double fallSpeed; // higher = slower fall in seconds
+
+  /// 單字從頂端落到可點範圍底端所需秒數，數字越大掉得越慢。
+  final double fallSpeed;
   final Duration spawnInterval;
   const _RainLevel(this.label, this.fallSpeed, this.spawnInterval);
 }
@@ -129,9 +131,8 @@ class _WordRainSetupScreenState extends State<WordRainSetupScreen> {
                           child: Text(
                             l.label,
                             style: TextStyle(
-                              color: _level == l
-                                  ? Colors.white
-                                  : Colors.black87,
+                              color:
+                                  _level == l ? Colors.white : Colors.black87,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -162,16 +163,63 @@ class _WordRainSetupScreenState extends State<WordRainSetupScreen> {
   }
 }
 
+/// 可見字框加大，左右再留出整欄寬度，手指靠近就算點到。
+class _RainWordChip extends StatelessWidget {
+  final String text;
+  const _RainWordChip({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    const blue = Color(0xFF42A5F5);
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 10),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 136, minHeight: 76),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: blue.withOpacity(0.55), width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 6,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _FallingWord {
   final String text;
   final bool isTarget;
-  final double xFraction;
+  final int lane;
   final int seed;
   final DateTime startedAt;
   _FallingWord({
     required this.text,
     required this.isTarget,
-    required this.xFraction,
+    required this.lane,
     required this.seed,
     required this.startedAt,
   });
@@ -227,21 +275,34 @@ class _WordRainGameState extends State<WordRainGame> {
   void _spawn() {
     if (_target == null) return;
     final target = _target!;
-    final spawnTarget = _active.where((w) => w.isTarget).isEmpty ||
-        _rand.nextDouble() < 0.4;
+    final spawnTarget =
+        _active.where((w) => w.isTarget).isEmpty || _rand.nextDouble() < 0.4;
 
-    final text =
-        spawnTarget ? target.en : _randomNonTargetWord(target.en).en;
+    final text = spawnTarget ? target.en : _randomNonTargetWord(target.en).en;
     final isTarget = text == target.en;
 
     _active.add(_FallingWord(
       text: text,
       isTarget: isTarget,
-      xFraction: 0.1 + _rand.nextDouble() * 0.8,
+      lane: _pickLane(),
       seed: _seedCounter++,
       startedAt: DateTime.now(),
     ));
     setState(() {});
+  }
+
+  /// 左右分欄，避免放大後的字框疊在一起。
+  int _pickLane() {
+    const laneCount = 2;
+    final used = _active.map((w) => w.lane).toSet();
+    final free = [
+      for (var lane = 0; lane < laneCount; lane++)
+        if (!used.contains(lane)) lane,
+    ];
+    final pool = free.isEmpty
+        ? [for (var lane = 0; lane < laneCount; lane++) lane]
+        : free;
+    return pool[_rand.nextInt(pool.length)];
   }
 
   _WordPair _randomNonTargetWord(String excludeEn) {
@@ -326,8 +387,7 @@ class _WordRainGameState extends State<WordRainGame> {
                   child: Column(
                     children: [
                       const Text('請找出',
-                          style: TextStyle(
-                              fontSize: 12, color: Colors.grey)),
+                          style: TextStyle(fontSize: 12, color: Colors.grey)),
                       Text(
                         _target?.zh ?? '',
                         style: const TextStyle(
@@ -341,8 +401,8 @@ class _WordRainGameState extends State<WordRainGame> {
                 ),
                 _indicator('分數', '$_score', Icons.star, Colors.amber),
                 const SizedBox(width: 16),
-                _indicator('生命', _hearts(_lives), Icons.favorite,
-                    Colors.redAccent,
+                _indicator(
+                    '生命', _hearts(_lives), Icons.favorite, Colors.redAccent,
                     isText: true),
               ],
             ),
@@ -361,43 +421,19 @@ class _WordRainGameState extends State<WordRainGame> {
                                 .difference(w.startedAt)
                                 .inMilliseconds /
                             (widget.level.fallSpeed * 1000);
-                        final y = (elapsed.clamp(0.0, 1.0)) *
-                            (constraints.maxHeight - 50);
+                        const tapHeight = 96.0;
+                        final y = elapsed.clamp(0.0, 1.0) *
+                            max(0.0, constraints.maxHeight - tapHeight);
+                        final laneWidth = constraints.maxWidth / 2;
                         return Positioned(
                           key: ValueKey(w.seed),
-                          left:
-                              w.xFraction * (constraints.maxWidth - 80),
+                          left: w.lane * laneWidth,
+                          width: laneWidth,
                           top: y,
                           child: GestureDetector(
-                            onTap: () => _onTap(w),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius:
-                                    BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: blue.withOpacity(0.5),
-                                  width: 2,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black
-                                        .withOpacity(0.1),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Text(
-                                w.text,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
+                            behavior: HitTestBehavior.opaque,
+                            onTapDown: (_) => _onTap(w),
+                            child: _RainWordChip(text: w.text),
                           ),
                         );
                       }).toList(),
@@ -423,8 +459,7 @@ class _WordRainGameState extends State<WordRainGame> {
               fontSize: isText ? 16 : 18,
               fontWeight: FontWeight.w800,
             )),
-        Text(label,
-            style: const TextStyle(fontSize: 10, color: Colors.grey)),
+        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
       ],
     );
   }
@@ -446,7 +481,11 @@ class _WordRainGameState extends State<WordRainGame> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    _score >= 10 ? '🏆' : _score >= 5 ? '🎉' : '☔',
+                    _score >= 10
+                        ? '🏆'
+                        : _score >= 5
+                            ? '🎉'
+                            : '☔',
                     style: const TextStyle(fontSize: 80),
                   ),
                   const SizedBox(height: 12),
@@ -476,15 +515,15 @@ class _WordRainGameState extends State<WordRainGame> {
                           label: const Text('再玩'),
                           onPressed: () => Navigator.of(context)
                               .pushReplacement(MaterialPageRoute(
-                                  builder: (_) => WordRainGame(
-                                      level: widget.level))),
+                                  builder: (_) =>
+                                      WordRainGame(level: widget.level))),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                              backgroundColor: blue),
+                          style:
+                              ElevatedButton.styleFrom(backgroundColor: blue),
                           icon: const Icon(Icons.home),
                           label: const Text('完成'),
                           onPressed: () => Navigator.of(context).pop(),
@@ -509,4 +548,3 @@ class _WordRainGameState extends State<WordRainGame> {
     );
   }
 }
-

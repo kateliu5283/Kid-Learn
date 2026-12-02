@@ -317,90 +317,87 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> {
         title: Text('記憶翻牌 · ${widget.topic.label}'),
         backgroundColor: widget.topic.color.withOpacity(0.1),
       ),
-      body: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _stat('步數', '$_moves', Icons.touch_app),
-                    _stat('時間', _fmt(_seconds), Icons.timer),
-                    _stat('進度', '$_matched / ${widget.difficulty.pairs}',
-                        Icons.check_circle),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: widget.difficulty.columns,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 0.85,
-                    ),
-                    itemCount: _cards.length,
-                    itemBuilder: (context, i) {
-                      final c = _cards[i];
-                      return _MemoryCard(
-                        card: c,
-                        color: widget.topic.color,
-                        onTap: () => _onTap(i),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              if (done)
+      body: SafeArea(
+        child: Stack(
+          alignment: Alignment.topCenter,
+          children: [
+            Column(
+              children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.refresh),
-                          label: const Text('再玩一次'),
-                          onPressed: () {
-                            setState(() {
-                              _firstIndex = null;
-                              _moves = 0;
-                              _matched = 0;
-                              _seconds = 0;
-                              _setupCards();
-                              _timer?.cancel();
-                              _timer = Timer.periodic(
-                                  const Duration(seconds: 1), (_) {
-                                if (mounted) setState(() => _seconds++);
-                              });
-                            });
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          icon: const Icon(Icons.home),
-                          label: const Text('完成'),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ),
+                      _stat('步數', '$_moves', Icons.touch_app),
+                      _stat('時間', _fmt(_seconds), Icons.timer),
+                      _stat('進度', '$_matched / ${widget.difficulty.pairs}',
+                          Icons.check_circle),
                     ],
                   ),
                 ),
-            ],
-          ),
-          if (done) _buildWinBanner(),
-          ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
-            numberOfParticles: 30,
-          ),
-        ],
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                    child: _FittedCardGrid(
+                      preferredColumns: widget.difficulty.columns,
+                      itemCount: _cards.length,
+                      itemBuilder: (context, i) {
+                        final c = _cards[i];
+                        return _MemoryCard(
+                          card: c,
+                          color: widget.topic.color,
+                          onTap: () => _onTap(i),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                if (done)
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('再玩一次'),
+                            onPressed: () {
+                              setState(() {
+                                _firstIndex = null;
+                                _moves = 0;
+                                _matched = 0;
+                                _seconds = 0;
+                                _setupCards();
+                                _timer?.cancel();
+                                _timer = Timer.periodic(
+                                    const Duration(seconds: 1), (_) {
+                                  if (mounted) setState(() => _seconds++);
+                                });
+                              });
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.home),
+                            label: const Text('完成'),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            if (done) _buildWinBanner(),
+            ConfettiWidget(
+              confettiController: _confetti,
+              blastDirectionality: BlastDirectionality.explosive,
+              numberOfParticles: 30,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -452,10 +449,8 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> {
         Icon(icon, color: widget.topic.color, size: 22),
         const SizedBox(height: 2),
         Text(value,
-            style:
-                const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        Text(label,
-            style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
       ],
     );
   }
@@ -464,6 +459,89 @@ class _MemoryMatchGameState extends State<MemoryMatchGame> {
     final m = (s ~/ 60).toString().padLeft(2, '0');
     final r = (s % 60).toString().padLeft(2, '0');
     return '$m:$r';
+  }
+}
+
+/// 依剩餘空間排出全部牌，固定在同一頁，避免翻牌時上下捲動。
+/// 直向維持原本欄數；畫面太扁時改成較少列，讓每一張都好按。
+class _FittedCardGrid extends StatelessWidget {
+  final int preferredColumns;
+  final int itemCount;
+  final Widget Function(BuildContext context, int index) itemBuilder;
+
+  const _FittedCardGrid({
+    required this.preferredColumns,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+
+  static const _spacing = 8.0;
+  static const _minComfortableSide = 64.0;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = _columnsFor(constraints);
+        final rows = (itemCount / columns).ceil();
+        return Column(
+          children: [
+            for (var r = 0; r < rows; r++)
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: r == 0 ? 0 : _spacing),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var c = 0; c < columns; c++)
+                        Expanded(
+                          child: Padding(
+                            padding:
+                                EdgeInsets.only(left: c == 0 ? 0 : _spacing),
+                            child: _cell(context, r * columns + c),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  int _columnsFor(BoxConstraints constraints) {
+    if (itemCount <= 1) return 1;
+    final preferred = preferredColumns.clamp(1, itemCount);
+    if (_shorterSide(preferred, constraints) >= _minComfortableSide) {
+      return preferred;
+    }
+
+    var best = preferred;
+    var bestSide = _shorterSide(preferred, constraints);
+    for (var columns = 1; columns <= itemCount; columns++) {
+      if (itemCount % columns != 0) continue;
+      final side = _shorterSide(columns, constraints);
+      if (side > bestSide) {
+        bestSide = side;
+        best = columns;
+      }
+    }
+    return best;
+  }
+
+  double _shorterSide(int columns, BoxConstraints constraints) {
+    final rows = itemCount / columns;
+    final cardWidth =
+        (constraints.maxWidth - _spacing * (columns - 1)) / columns;
+    final cardHeight = (constraints.maxHeight - _spacing * (rows - 1)) / rows;
+    return min(cardWidth, cardHeight);
+  }
+
+  Widget _cell(BuildContext context, int index) {
+    if (index >= itemCount) return const SizedBox.shrink();
+    return itemBuilder(context, index);
   }
 }
 
@@ -522,24 +600,25 @@ class _MemoryCard extends StatelessWidget {
             width: card.matched ? 3 : 1.5,
           ),
         ),
-        child: Center(
-          child: showFront
-              ? Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: FittedBox(
-                    child: Text(
+        child: SizedBox.expand(
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: FittedBox(
+              fit: BoxFit.contain,
+              child: showFront
+                  ? Text(
                       card.text,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: card.matched ? color : Colors.black87,
                       ),
-                    ),
-                  ),
-                )
-              : const Icon(Icons.question_mark,
-                  color: Colors.white, size: 40),
+                    )
+                  : const Icon(Icons.question_mark,
+                      color: Colors.white, size: 40),
+            ),
+          ),
         ),
       ),
     );
