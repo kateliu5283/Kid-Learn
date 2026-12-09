@@ -56,6 +56,19 @@ bool _countsToTen(String title) {
   return match != null && match.group(1) == '10';
 }
 
+/// 一年級整點課：長針在 12 才讀幾點，還不教「幾分」。
+bool _isWholeHourClock(String title, String text) {
+  if (_has(title, ['幾時幾分', '時間的'])) return false;
+  if (_has(title, ['幾點鐘', '讀鐘錶'])) return true;
+  if (title == '時間' &&
+      text.contains('整點') &&
+      !text.contains('幾時幾分') &&
+      !RegExp(r'5\s*分').hasMatch(text)) {
+    return true;
+  }
+  return false;
+}
+
 List<LessonBlock> _math(String title, String text) {
   final fractions = fractionPictureBlocks(title, text);
   if (fractions.isNotEmpty) return fractions;
@@ -115,7 +128,13 @@ List<LessonBlock> _math(String title, String text) {
       _pic('solids', '立體', '正方體、圓柱、球占的空間不一樣，要看它有多厚。'),
     ];
   }
-  if (_has(title, ['立方', '體積', '表面積', '柱', '錐', '球', '立體', '方盒', '方體'])) {
+  // 一年級「方盒、圓罐、球」只分辨滾不滾、能不能疊，不教體積。
+  if (_has(title, ['方盒', '圓罐'])) {
+    return [
+      _pic('solids', '誰會滾', '方盒有平面，可以疊。圓罐立起可疊、放倒會滾。球沒有平面，會到處滾。'),
+    ];
+  }
+  if (_has(title, ['立方', '體積', '表面積', '柱', '錐', '球', '立體', '方體'])) {
     return [
       _pic('solids', '立體', '1 個小方塊是 1 立方單位。疊 3 個，體積就是 3。'),
     ];
@@ -172,7 +191,54 @@ List<LessonBlock> _math(String title, String text) {
       _pic('cups', '裝多少', '看水面有多高。1 公升等於 1000 毫升。'),
     ];
   }
-  if (_has(title, ['公分', '公尺', '毫米', '長度', '長短', '量長', '多長'])) {
+  // 「比長短」只練拉直、一端對齊，不教尺與公分。
+  if (title.contains('比長短') ||
+      (title.contains('長短') && !_has(title, ['公分', '公尺', '毫米']))) {
+    return [
+      _pic(
+        'compareLength',
+        '一端對齊再比',
+        '兩樣東西先拉直，左端靠齊。右端伸出比較多的比較長；兩端都齊就是一樣長。',
+      ),
+    ];
+  }
+  // 同名「長度」可能是一下非標準單位，也可能是高年級公里換算。
+  if (title == '長度' && text.contains('公里')) {
+    return [
+      _pic('road', '比較長的路', '量很長的路用公里。1 公里比 1 公尺長很多。'),
+    ];
+  }
+  // 一下「長度／有多長」用積木、迴紋針等同一單位，還不到公分尺。
+  if (_has(title, ['有多長']) ||
+      (title == '長度' && !_has(text, ['公分', '公尺', '毫米', '公里']))) {
+    return [
+      _pic(
+        'informalLength',
+        '用一樣的單位量',
+        '選一樣長的積木，一個接一個排，中間不留空。數有幾個，就是幾個積木長。',
+      ),
+    ];
+  }
+  if (_has(title, ['毫米'])) {
+    return [
+      _pic('ruler', '看小格子', '尺上 1 公分有 10 小格，每一小格是 1 毫米。'),
+    ];
+  }
+  if (_has(title, ['公尺']) && _has(title, ['公分'])) {
+    return [
+      _pic(
+        'ruler',
+        '公尺和公分',
+        '量比較長的路用公尺，量比較短的東西用公分。1 公尺比 1 公分長很多。',
+      ),
+    ];
+  }
+  if (_has(title, ['公尺'])) {
+    return [
+      _pic('ruler', '用公尺量', '量教室、操場這類比較長的距離，常用公尺。'),
+    ];
+  }
+  if (_has(title, ['公分', '量長', '量長度', '認識公分', '幾公分'])) {
     return [
       _pic('ruler', '用尺量', '從 0 開始量到 6，這段是 6 公分。'),
     ];
@@ -192,6 +258,12 @@ List<LessonBlock> _math(String title, String text) {
       return [
         _pic('clock', '鐘面上的針', '短針指幾就是幾點，長針指 12 是整點，指 6 是 30 分。'),
         _pic('mul', '幾個幾', '時間也可以分組算。3 組、每組 4，就是 3×4。'),
+      ];
+    }
+    // 一年級「幾點鐘／讀鐘錶／時間」只讀整點，不先講 30 分。
+    if (_isWholeHourClock(title, text)) {
+      return [
+        _pic('clockHour', '讀整點', '長針指著 12 才是整點。短針指幾，就是幾點鐘。'),
       ];
     }
     return [

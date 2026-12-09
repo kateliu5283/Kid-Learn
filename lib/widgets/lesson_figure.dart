@@ -104,12 +104,24 @@ Widget _scene(String kind, String? detail) {
           _Clock(hour: 4, minute: 30, label: '4:30'),
         ],
       );
+    case 'clockHour':
+      return const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _Clock(hour: 3, minute: 0, label: '3 點'),
+          _Clock(hour: 8, minute: 0, label: '8 點'),
+        ],
+      );
     case 'calendar':
       return const _Calendar();
     case 'coins':
       return const _Coins();
     case 'ruler':
       return const _Ruler();
+    case 'compareLength':
+      return const _CompareLength();
+    case 'informalLength':
+      return const _InformalLength();
     case 'balance':
       return const _Balance();
     case 'cups':
@@ -776,6 +788,104 @@ class _Ruler extends StatelessWidget {
           ],
         ),
         const _Caption('塗色到 6'),
+      ],
+    );
+  }
+}
+
+class _CompareLength extends StatelessWidget {
+  const _CompareLength();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Caption('左端靠齊'),
+        SizedBox(height: 8),
+        _LengthBar(label: '比較長', flex: 8, color: Color(0xFFFF8A65)),
+        SizedBox(height: 8),
+        _LengthBar(label: '比較短', flex: 5, color: Color(0xFF90CAF9)),
+      ],
+    );
+  }
+}
+
+class _LengthBar extends StatelessWidget {
+  final String label;
+  final int flex;
+  final Color color;
+
+  const _LengthBar({
+    required this.label,
+    required this.flex,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 6,
+          height: 28,
+          color: const Color(0xFF5D4037),
+        ),
+        Expanded(
+          flex: flex,
+          child: Container(
+            height: 28,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
+            ),
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ),
+        Expanded(flex: 10 - flex, child: const SizedBox.shrink()),
+      ],
+    );
+  }
+}
+
+class _InformalLength extends StatelessWidget {
+  const _InformalLength();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          height: 18,
+          decoration: BoxDecoration(
+            color: const Color(0xFF8D6E63),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFCC80),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFEF6C00), width: 2),
+                  ),
+                  child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w900)),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 6),
+        const _Caption('4 個積木長'),
       ],
     );
   }
