@@ -4,6 +4,7 @@ import '../services/lesson_content_parser.dart';
 import '../models/lesson.dart';
 import 'lesson_figure.dart';
 import '../curriculum/pictures/lesson_pictures.dart';
+import 'vertical_zhuyin.dart';
 
 /// 以圖文卡片呈現單元教學內容（課文、範例、步驟、注音等）。
 class LessonTeachingView extends StatelessWidget {
@@ -690,27 +691,33 @@ class _PhonicsRow extends StatelessWidget {
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList();
-    final primary = lines.isNotEmpty ? lines.first : block.text;
-    final secondary = lines.length > 1 ? lines.sublist(1).join(' ') : null;
+    final leading = block.leading ?? '';
+    final charStyle = TextStyle(
+      fontSize: compact ? 22 : 26,
+      fontWeight: FontWeight.w900,
+      height: 1.1,
+    );
+    final zhuyinStyle = TextStyle(
+      fontSize: compact ? 12 : 13,
+      fontWeight: FontWeight.w700,
+      height: 1.05,
+      color: Colors.grey.shade800,
+    );
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        vertical: compact ? 10 : 12,
-        horizontal: compact ? 10 : 14,
-      ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    // 首冊：左側大符號（ㄅ），右側例字＋直排注音（爸ㄅㄚˋ）。
+    // 生字課：左側例字＋直排注音，右側說明可橫向閱讀。
+    final Widget body;
+    if (looksLikeZhuyin(leading) && lines.isNotEmpty) {
+      final word = lines.first;
+      final reading = lines.length > 1 ? lines[1] : null;
+      final note = lines.length > 2 ? lines.sublist(2).join(' ') : null;
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: compact ? 36 : 44,
             child: Text(
-              block.leading ?? '',
+              leading,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: compact ? 24 : 28,
@@ -721,6 +728,90 @@ class _PhonicsRow extends StatelessWidget {
             ),
           ),
           SizedBox(width: compact ? 10 : 12),
+          if (reading != null && looksLikeZhuyin(reading))
+            CharWithZhuyin(
+              char: word,
+              reading: reading,
+              charStyle: charStyle,
+              zhuyinStyle: zhuyinStyle,
+            )
+          else
+            Text(word, style: charStyle),
+          if (note != null) ...[
+            SizedBox(width: compact ? 10 : 12),
+            Expanded(
+              child: Text(
+                note,
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: compact ? 14 : 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.45,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+    } else if (leading.isNotEmpty &&
+        lines.isNotEmpty &&
+        looksLikeZhuyin(lines.first)) {
+      final reading = lines.first;
+      final meaning = lines.length > 1 ? lines.sublist(1).join(' ') : null;
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          CharWithZhuyin(
+            char: leading,
+            reading: reading,
+            charStyle: TextStyle(
+              fontSize: compact ? 24 : 28,
+              fontWeight: FontWeight.w900,
+              color: accent,
+              height: 1.1,
+            ),
+            zhuyinStyle: zhuyinStyle,
+          ),
+          if (meaning != null) ...[
+            SizedBox(width: compact ? 10 : 12),
+            Expanded(
+              child: Text(
+                meaning,
+                softWrap: true,
+                style: TextStyle(
+                  fontSize: compact ? 14 : 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.45,
+                  color: Colors.grey.shade800,
+                ),
+              ),
+            ),
+          ],
+        ],
+      );
+    } else {
+      final primary = lines.isNotEmpty ? lines.first : block.text;
+      final secondary = lines.length > 1 ? lines.sublist(1).join(' ') : null;
+      body = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (leading.isNotEmpty) ...[
+            SizedBox(
+              width: compact ? 36 : 44,
+              child: Text(
+                leading,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: compact ? 24 : 28,
+                  fontWeight: FontWeight.w900,
+                  color: accent,
+                  height: 1.1,
+                ),
+              ),
+            ),
+            SizedBox(width: compact ? 10 : 12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -751,7 +842,21 @@ class _PhonicsRow extends StatelessWidget {
             ),
           ),
         ],
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? 10 : 12,
+        horizontal: compact ? 10 : 14,
       ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: body,
     );
   }
 }
