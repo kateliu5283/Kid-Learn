@@ -18,10 +18,18 @@ import 'package:provider/provider.dart';
 
 
 Finder _textOrZhuyin(String value) {
+  // 一年級畫面用 ZhuyinText；只認外層，避免 CharWithZhuyin／SymbolLabel
+  // 內的 Text 與整句重複命中，讓 ancestor(InkWell) 變成多個。
   return find.byWidgetPredicate(
     (widget) =>
         (widget is ZhuyinText && widget.text == value) ||
         (widget is Text && widget.data == value),
+  );
+}
+
+Finder _quizOption(String value) {
+  return find.byWidgetPredicate(
+    (widget) => widget is ZhuyinText && widget.text == value,
   );
 }
 
@@ -138,7 +146,7 @@ void main() {
 
     final answer = first.options[first.correctIndex];
     final answerFinder = find.ancestor(
-      of: _textOrZhuyin(answer),
+      of: _quizOption(answer),
       matching: find.byType(InkWell),
     );
     await tester.ensureVisible(answerFinder);
@@ -178,7 +186,7 @@ void main() {
 
     for (final option in first.options) {
       final tile = find.ancestor(
-        of: _textOrZhuyin(option),
+        of: _quizOption(option),
         matching: find.byType(InkWell),
       );
       expect(tester.getSize(tile).height, greaterThan(70));
@@ -186,7 +194,7 @@ void main() {
 
     await tester.tap(
       find.ancestor(
-        of: _textOrZhuyin(first.options.first),
+        of: _quizOption(first.options.first),
         matching: find.byType(InkWell),
       ),
     );
