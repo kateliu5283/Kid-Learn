@@ -1,6 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../curriculum/handwriting/stroke_templates.dart';
+
+/// 把 `[0,1]×[0,1]` 正規化點換成畫布像素座標。
+///
+/// 灰階提示字與藍色引導軌跡必須共用這個轉換，才不會偏移。
+Offset strokePointToCanvas(Offset normalized, Size size) =>
+    Offset(normalized.dx * size.width, normalized.dy * size.height);
+
 /// 使用者筆劃：每一筆是一條點序列
 class Stroke {
   final List<Offset> points;
@@ -103,6 +111,35 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
     });
   }
 
+  /// 有筆順模板時，灰階字改畫同一套正規化筆畫（與藍軌跡同座標）；
+  /// 沒有模板才退回系統字型文字提示。
+  Widget _buildHintLayer() {
+    final template = templateFor(widget.targetChar);
+    if (template != null) {
+      return CustomPaint(
+        size: Size.infinite,
+        painter: _TemplateHintPainter(template: template),
+      );
+    }
+    return Center(
+      child: FractionallySizedBox(
+        widthFactor: 0.92,
+        heightFactor: 0.92,
+        child: FittedBox(
+          child: Text(
+            widget.targetChar,
+            style: TextStyle(
+              fontSize: 200,
+              color: Colors.grey.shade200,
+              fontWeight: FontWeight.w300,
+              height: 1,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
@@ -124,24 +161,7 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
           borderRadius: BorderRadius.circular(18),
           child: Stack(
             children: [
-              if (widget.showHint)
-                Center(
-                  child: FractionallySizedBox(
-                    widthFactor: 0.92,
-                    heightFactor: 0.92,
-                    child: FittedBox(
-                      child: Text(
-                        widget.targetChar,
-                        style: TextStyle(
-                          fontSize: 200,
-                          color: Colors.grey.shade200,
-                          fontWeight: FontWeight.w300,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              if (widget.showHint) _buildHintLayer(),
               if (widget.showGuide)
                 CustomPaint(
                   size: Size.infinite,
@@ -274,6 +294,41 @@ class _GridPainter extends CustomPainter {
   bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }
 
+/// 用筆順模板畫整字灰階提示（與藍色引導共用同一套座標轉換）。
+class _TemplateHintPainter extends CustomPainter {
+  _TemplateHintPainter({required this.template});
+  final CharacterTemplate template;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFE0E0E0)
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    for (final stroke in template.strokes) {
+      if (stroke.points.isEmpty) continue;
+      final px =
+          stroke.points.map((p) => strokePointToCanvas(p, size)).toList();
+      if (px.length == 1) {
+        canvas.drawCircle(px.first, paint.strokeWidth / 2, paint);
+        continue;
+      }
+      final path = Path()..moveTo(px.first.dx, px.first.dy);
+      for (var i = 1; i < px.length; i++) {
+        path.lineTo(px[i].dx, px[i].dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TemplateHintPainter oldDelegate) =>
+      oldDelegate.template != template;
+}
+
 /// 畫虛線參考軌跡 + 箭頭
 class _GhostPainter extends CustomPainter {
   _GhostPainter({required this.ghost});
@@ -290,10 +345,9 @@ class _GhostPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
 
-    // 先把 0-1 座標展開到畫布大小
-    final pxPoints = ghost.points
-        .map((p) => Offset(p.dx * size.width, p.dy * size.height))
-        .toList();
+    // 與灰階提示共用同一轉換，避免藍軌跡相對灰字偏移
+    final pxPoints =
+        ghost.points.map((p) => strokePointToCanvas(p, size)).toList();
 
     // 虛線 path（每 12px 實 + 8px 空）
     const dashOn = 12.0;
