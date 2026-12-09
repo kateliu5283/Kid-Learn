@@ -73,8 +73,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('康康・貓咪'), findsOneWidget);
-    expect(find.text(lesson.writingPractice.first.char), findsWidgets);
-    expect(find.text(lesson.writingPractice.first.zhuyin), findsOneWidget);
+    expect(lesson.writingPractice.first.char, 'ㄅ');
+    expect(find.text('ㄅ'), findsWidgets);
+    expect(find.text('爸'), findsOneWidget);
     expect(find.text('下一字'), findsOneWidget);
   });
 
