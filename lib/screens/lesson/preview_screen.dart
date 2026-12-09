@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../curriculum/chinese/primer/zhuyin_key_visuals.dart';
 import '../../curriculum/curriculum.dart';
 import '../../models/lesson.dart';
 import '../../services/lesson_content_quality.dart';
@@ -6,6 +7,7 @@ import '../../services/lesson_teaching.dart';
 import '../../services/read_aloud.dart';
 import '../../widgets/kid_button.dart';
 import '../../widgets/vocab_tile.dart';
+import '../../widgets/zhuyin_key_points.dart';
 import 'lesson_study_screen.dart';
 
 /// 預習畫面：介紹課程內容、重點、關鍵字詞，幫助學習前建立預期。
@@ -132,21 +134,28 @@ class _PreviewScreenState extends State<PreviewScreen> {
   }
 
   Widget _buildKeyPoints(Color color) {
+    final visual = ZhuyinKeyVisual.tryFromLesson(widget.lesson);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _StartHint(),
         const SizedBox(height: 14),
-        ..._keyPoints.map(
-          (text) => Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _PreviewPointCard(
-              text: text,
-              color: color,
-              icon: Icons.star_rounded,
+        if (visual != null && !visual.isEmpty)
+          ZhuyinKeyPointsView(
+            accent: color,
+            visual: visual,
+          )
+        else
+          ..._keyPoints.map(
+            (text) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _PreviewPointCard(
+                text: text,
+                color: color,
+                icon: Icons.star_rounded,
+              ),
             ),
           ),
-        ),
       ],
     );
   }
