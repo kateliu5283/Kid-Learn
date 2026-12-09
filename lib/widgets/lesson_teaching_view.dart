@@ -4,6 +4,24 @@ import '../services/lesson_content_parser.dart';
 import '../models/lesson.dart';
 import 'lesson_figure.dart';
 import '../curriculum/pictures/lesson_pictures.dart';
+import 'zhuyin_text.dart';
+
+Widget _lessonBodyText(
+  String text, {
+  required bool withZhuyin,
+  TextStyle? style,
+  Color? color,
+  TextAlign? textAlign,
+}) {
+  if (withZhuyin) {
+    return ZhuyinText(text, style: style, color: color, textAlign: textAlign);
+  }
+  return Text(
+    text,
+    style: style?.copyWith(color: color) ?? (color == null ? null : TextStyle(color: color)),
+    textAlign: textAlign,
+  );
+}
 
 /// 以圖文卡片呈現單元教學內容（課文、範例、步驟、注音等）。
 class LessonTeachingView extends StatelessWidget {
@@ -45,10 +63,12 @@ class LessonTeachingView extends StatelessWidget {
     final parsed = this.blocks ??
         withLessonPictures(lesson, LessonContentParser.blocksFor(lesson));
     final allBlocks = parsed;
+    final withZhuyin = lessonNeedsZhuyin(lesson);
     if (allBlocks.isEmpty) {
       return _ParagraphCard(
         text: lesson.summary.isNotEmpty ? lesson.summary : lesson.content,
         accent: accent,
+        withZhuyin: withZhuyin,
       );
     }
 
@@ -57,7 +77,7 @@ class LessonTeachingView extends StatelessWidget {
         : allBlocks;
 
     if (!showSectionLabels) {
-      return _buildFlat(blocks);
+      return _buildFlat(blocks, withZhuyin: withZhuyin);
     }
 
     final sections = _groupSections(blocks);
@@ -67,7 +87,7 @@ class LessonTeachingView extends StatelessWidget {
         for (final section in sections) ...[
           _SectionHeader(label: section.label, icon: section.icon, color: accent),
           SizedBox(height: compact ? 8 : 10),
-          _buildFlat(section.blocks),
+          _buildFlat(section.blocks, withZhuyin: withZhuyin),
           SizedBox(height: compact ? 14 : 18),
         ],
         if (maxBlocks != null && allBlocks.length > maxBlocks!)
@@ -82,7 +102,7 @@ class LessonTeachingView extends StatelessWidget {
     );
   }
 
-  Widget _buildFlat(List<LessonBlock> blocks) {
+  Widget _buildFlat(List<LessonBlock> blocks, {required bool withZhuyin}) {
     final widgets = <Widget>[];
     var i = 0;
     while (i < blocks.length) {
@@ -95,7 +115,14 @@ class LessonTeachingView extends StatelessWidget {
         widgets.add(_PhonicsGridCard(blocks: group, accent: accent, compact: compact));
         continue;
       }
-      widgets.add(_BlockCard(block: blocks[i], accent: accent, compact: compact));
+      widgets.add(
+        _BlockCard(
+          block: blocks[i],
+          accent: accent,
+          compact: compact,
+          withZhuyin: withZhuyin,
+        ),
+      );
       if (i < blocks.length - 1) {
         widgets.add(SizedBox(height: compact ? 8 : 12));
       }
@@ -196,32 +223,34 @@ class _BlockCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _BlockCard({
     required this.block,
     required this.accent,
     required this.compact,
+    required this.withZhuyin,
   });
 
   @override
   Widget build(BuildContext context) {
     switch (block.kind) {
       case LessonBlockKind.intro:
-        return _IntroCard(text: block.text, accent: accent, compact: compact);
+        return _IntroCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.heading:
-        return _HeadingLabel(text: block.text, accent: accent);
+        return _HeadingLabel(text: block.text, accent: accent, withZhuyin: withZhuyin);
       case LessonBlockKind.paragraph:
-        return _ParagraphCard(text: block.text, accent: accent, compact: compact);
+        return _ParagraphCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.bullet:
-        return _BulletCard(block: block, accent: accent, compact: compact);
+        return _BulletCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.example:
-        return _ExampleCard(block: block, accent: accent, compact: compact);
+        return _ExampleCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.step:
-        return _StepCard(block: block, accent: accent, compact: compact);
+        return _StepCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.tip:
-        return _TipCard(text: block.text, accent: accent, compact: compact);
+        return _TipCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.compare:
-        return _CompareCard(text: block.text, accent: accent, compact: compact);
+        return _CompareCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.phonics:
         return _PhonicsGridCard(blocks: [block], accent: accent, compact: compact);
       case LessonBlockKind.figure:
@@ -240,11 +269,13 @@ class _IntroCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _IntroCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -264,8 +295,9 @@ class _IntroCard extends StatelessWidget {
           Icon(Icons.auto_stories_rounded, color: accent, size: compact ? 24 : 28),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 15 : 17,
                 height: 1.55,
@@ -282,8 +314,13 @@ class _IntroCard extends StatelessWidget {
 class _HeadingLabel extends StatelessWidget {
   final String text;
   final Color accent;
+  final bool withZhuyin;
 
-  const _HeadingLabel({required this.text, required this.accent});
+  const _HeadingLabel({
+    required this.text,
+    required this.accent,
+    this.withZhuyin = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -300,12 +337,15 @@ class _HeadingLabel extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: accent,
+          Flexible(
+            child: _lessonBodyText(
+              text,
+              withZhuyin: withZhuyin,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: accent,
+              ),
             ),
           ),
         ],
@@ -318,11 +358,13 @@ class _ParagraphCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _ParagraphCard({
     required this.text,
     required this.accent,
     this.compact = false,
+    this.withZhuyin = false,
   });
 
   @override
@@ -335,8 +377,9 @@ class _ParagraphCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: Text(
+      child: _lessonBodyText(
         text,
+        withZhuyin: withZhuyin,
         style: TextStyle(fontSize: compact ? 14 : 16, height: 1.75),
       ),
     );
@@ -347,11 +390,13 @@ class _BulletCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _BulletCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -396,8 +441,9 @@ class _BulletCard extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                Text(
+                _lessonBodyText(
                   block.text,
+                  withZhuyin: withZhuyin,
                   style: TextStyle(
                     fontSize: compact ? 13 : 14,
                     height: 1.5,
@@ -417,11 +463,13 @@ class _ExampleCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _ExampleCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -457,8 +505,9 @@ class _ExampleCard extends StatelessWidget {
           ),
           Expanded(
             flex: 3,
-            child: Text(
+            child: _lessonBodyText(
               block.text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 fontWeight: FontWeight.w700,
@@ -476,11 +525,13 @@ class _StepCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _StepCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -513,8 +564,9 @@ class _StepCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               block.text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 height: 1.55,
@@ -532,11 +584,13 @@ class _TipCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _TipCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -554,8 +608,9 @@ class _TipCard extends StatelessWidget {
           const Icon(Icons.lightbulb_rounded, color: Color(0xFF43A047), size: 22),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 13 : 14,
                 height: 1.5,
@@ -574,11 +629,13 @@ class _CompareCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _CompareCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -600,8 +657,9 @@ class _CompareCard extends StatelessWidget {
           Icon(Icons.compare_arrows_rounded, color: accent, size: 28),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 fontWeight: FontWeight.w700,

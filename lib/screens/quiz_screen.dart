@@ -13,6 +13,7 @@ import '../services/learning_records_api.dart'
 import '../services/read_aloud.dart';
 import '../theme/app_theme.dart';
 import '../widgets/kid_button.dart';
+import '../widgets/zhuyin_text.dart';
 
 class QuizScreen extends StatefulWidget {
   final Lesson lesson;
@@ -94,7 +95,9 @@ class _QuizScreenState extends State<QuizScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 140),
+                    constraints: BoxConstraints(
+                      maxHeight: lessonNeedsZhuyin(widget.lesson) ? 180 : 140,
+                    ),
                     child: SingleChildScrollView(
                       child: Card(
                         child: Padding(
@@ -111,14 +114,23 @@ class _QuizScreenState extends State<QuizScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(
-                                question.prompt,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.35,
-                                ),
-                              ),
+                              lessonNeedsZhuyin(widget.lesson)
+                                  ? ZhuyinText(
+                                      question.prompt,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.35,
+                                      ),
+                                    )
+                                  : Text(
+                                      question.prompt,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.35,
+                                      ),
+                                    ),
                             ],
                           ),
                         ),
@@ -182,6 +194,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               bottom: i == question.options.length - 1 ? 0 : 10,
                             ),
                             child: InkWell(
+                              key: ValueKey('quiz-option-$i'),
                               borderRadius: BorderRadius.circular(20),
                               onTap: answered
                                   ? null
@@ -217,15 +230,25 @@ class _QuizScreenState extends State<QuizScreen> {
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
-                                      child: Text(
-                                        question.options[i],
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.3,
-                                          color: textColor,
-                                        ),
-                                      ),
+                                      child: lessonNeedsZhuyin(widget.lesson)
+                                          ? ZhuyinText(
+                                              question.options[i],
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.15,
+                                                color: textColor,
+                                              ),
+                                            )
+                                          : Text(
+                                              question.options[i],
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.3,
+                                                color: textColor,
+                                              ),
+                                            ),
                                     ),
                                     if (answered && isCorrect)
                                       const Icon(Icons.check_circle,
@@ -261,13 +284,21 @@ class _QuizScreenState extends State<QuizScreen> {
                                   color: Colors.amber, size: 22),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
-                                  question.explanation!,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
+                                child: lessonNeedsZhuyin(widget.lesson)
+                                    ? ZhuyinText(
+                                        question.explanation!,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      )
+                                    : Text(
+                                        question.explanation!,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
                               ),
                             ],
                           ),

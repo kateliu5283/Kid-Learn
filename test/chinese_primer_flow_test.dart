@@ -105,9 +105,10 @@ void main() {
     final first = session.first;
     expect(find.text(first.prompt), findsOneWidget);
 
-    final answer = first.options[first.correctIndex];
-    await tester.ensureVisible(find.text(answer));
-    await tester.tap(find.text(answer));
+    final answerIndex = first.correctIndex;
+    final answerFinder = find.byKey(ValueKey('quiz-option-$answerIndex'));
+    await tester.ensureVisible(answerFinder);
+    await tester.tap(answerFinder);
     await tester.pump();
     await tester.tap(find.text('確認答案'));
     await tester.pump();
@@ -141,15 +142,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    for (final option in first.options) {
-      final tile = find.ancestor(
-        of: find.text(option),
-        matching: find.byType(InkWell),
-      );
+    for (var i = 0; i < first.options.length; i++) {
+      final tile = find.byKey(ValueKey('quiz-option-$i'));
       expect(tester.getSize(tile).height, greaterThan(70));
     }
 
-    await tester.tap(find.text(first.options.first));
+    await tester.tap(find.byKey(const ValueKey('quiz-option-0')));
     await tester.pump();
     await tester.tap(find.text('確認答案'));
     await tester.pumpAndSettle();
@@ -175,7 +173,9 @@ void main() {
     expect(find.text('下一頁'), findsOneWidget);
     expect(find.textContaining('第 1 /'), findsOneWidget);
     expect(find.text('課文'), findsOneWidget);
-    expect(find.textContaining('小花貓'), findsWidgets);
+    expect(find.text('小'), findsWidgets);
+    expect(find.text('花'), findsWidgets);
+    expect(find.text('貓'), findsWidgets);
     expect(find.textContaining('每個符號念三遍'), findsNothing);
     expect(find.textContaining('先找聲母再找韻母'), findsNothing);
 
