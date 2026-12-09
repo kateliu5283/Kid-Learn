@@ -3,9 +3,8 @@ import '../curriculum/chinese/grade1_zhuyin.dart';
 import '../models/lesson.dart';
 import 'vertical_zhuyin.dart';
 
-/// 一年級國語要把國字旁注注音，方便剛學拼音的孩子讀。
-bool lessonNeedsZhuyin(Lesson lesson) =>
-    lesson.subjectId == 'chinese' && lesson.grade == 1;
+/// 一年級各科（含數學）題幹／選項／提示都旁注注音，方便剛學拼音的孩子讀。
+bool lessonNeedsZhuyin(Lesson lesson) => lesson.grade == 1;
 
 /// 台灣課本式：國字在左，注音直排在右側，聲調在注音欄右側。
 /// 國字與注音同一列，不上下分行；連續注音符合成一段（復韻不拆開換行）。

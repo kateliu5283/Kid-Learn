@@ -10,14 +10,15 @@ import 'package:kid_learn/widgets/vertical_zhuyin.dart';
 import 'package:kid_learn/widgets/zhuyin_text.dart';
 
 void main() {
-  test('一年級練習與測驗用到的國字都有注音', () {
-    final lessons = kLessons.where(
-      (l) => l.subjectId == 'chinese' && l.grade == 1,
-    );
+  test('一年級各科練習與測驗用到的國字都有注音', () {
+    final lessons = kLessons.where((l) => l.grade == 1);
     final missing = <String>{};
     for (final lesson in lessons) {
       for (final step in _practiceStepsOf(lesson)) {
         _collectMissing(step, missing);
+      }
+      for (final tip in _tipTextsOf(lesson)) {
+        _collectMissing(tip, missing);
       }
       for (final q in lesson.questions) {
         _collectMissing(q.prompt, missing);
@@ -30,6 +31,13 @@ void main() {
       }
     }
     expect(missing, isEmpty, reason: '缺注音：$missing');
+  });
+
+  test('一年級數學課也啟用注音', () {
+    final math = kLessons.firstWhere(
+      (l) => l.grade == 1 && l.subjectId == 'math',
+    );
+    expect(lessonNeedsZhuyin(math), isTrue);
   });
 
   test('注音拆成直排符號與右側聲調', () {
@@ -130,5 +138,12 @@ List<String> _practiceStepsOf(Lesson lesson) {
   return [
     for (final block in lesson.teachingBlocks)
       if (block.kind == LessonBlockKind.step) block.text,
+  ];
+}
+
+List<String> _tipTextsOf(Lesson lesson) {
+  return [
+    for (final block in lesson.teachingBlocks)
+      if (block.kind == LessonBlockKind.tip) block.text,
   ];
 }
