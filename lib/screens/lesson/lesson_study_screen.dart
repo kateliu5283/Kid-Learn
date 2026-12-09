@@ -416,13 +416,23 @@ String _pageTitle(List<LessonBlock> blocks) {
     final text = block.text.trim();
     if (text == '練習課文' || text.startsWith('練習課文')) return '課文';
     if (text.startsWith('生字')) return '生字';
-    if (text.startsWith('本課符號') || text.startsWith('符號')) return '符號';
+    if (text.startsWith('匯總練習')) return '匯總';
+    if (text.startsWith('複習符號') || text.startsWith('本課符號') || text.startsWith('符號')) {
+      return text.startsWith('複習') ? '複習' : '符號';
+    }
     if (text.startsWith('語詞')) return '語詞';
     if (text.startsWith('練習')) return '練習';
     if (text.isNotEmpty) return text.length > 12 ? text.substring(0, 12) : text;
   }
   if (blocks.any((b) => b.kind == LessonBlockKind.figure)) return '看圖';
-  if (blocks.any((b) => b.kind == LessonBlockKind.phonics)) return '生字';
+  if (blocks.any((b) => b.kind == LessonBlockKind.phonics)) {
+    final heading = blocks
+        .where((b) => b.kind == LessonBlockKind.heading)
+        .map((b) => b.text)
+        .where((t) => t.startsWith('複習符號') || t.startsWith('本課符號'));
+    if (heading.any((t) => t.startsWith('複習'))) return '複習';
+    return '生字';
+  }
   if (blocks.any((b) => b.kind == LessonBlockKind.step)) return '跟著做';
   if (blocks.any((b) => b.kind == LessonBlockKind.tip)) return '想一想';
   return '課文';

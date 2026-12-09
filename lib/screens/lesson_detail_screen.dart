@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../curriculum/curriculum.dart';
+import '../curriculum/chinese/primer/primer_builder.dart';
 import '../curriculum/handwriting/lesson_writing.dart';
 import '../models/lesson.dart';
 import '../providers/progress_provider.dart';
@@ -101,8 +102,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           if (lesson.writingPractice.isNotEmpty)
             _StepCard(
               step: 3,
-              title: '生字手寫',
-              subtitle: '一筆一畫寫本課例字',
+              title: isPrimerReviewLesson(lesson) ? '符號複習手寫' : '生字手寫',
+              subtitle: isPrimerReviewLesson(lesson)
+                  ? '再寫前面幾課學過的符號'
+                  : '一筆一畫寫本課例字',
               icon: Icons.brush_rounded,
               color: const Color(0xFFEF5350),
               badge: '${lesson.writingPractice.length} 個字',

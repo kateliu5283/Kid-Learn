@@ -37,11 +37,9 @@ class CharacterTemplate {
 
 /// 內建筆順資料庫 – 常用基礎字。
 ///
-/// 目前已建資料：一、二、三、十、七、八、九、人、口、山、大、小、中、日、月、
-/// 木、水、火、土、上、下、工、天、王、田、白、石、目、耳、手、力、刀、入、
-/// 又、己、子、女、牛、羊。
+/// 目前已建資料：常用國字，以及 37 個注音符號（首冊手寫用）。
 ///
-/// 沒有在此表的字，會回到「只做筆劃數比對 + 覆蓋範圍比對」的簡化評分。
+/// 沒有在此表的字（含結合韻如 ㄨㄛ），會回到「只做筆劃數比對 + 覆蓋範圍比對」的簡化評分。
 final Map<String, CharacterTemplate> kStrokeTemplates = {
   //
   // 1 畫 ---
@@ -369,6 +367,286 @@ final Map<String, CharacterTemplate> kStrokeTemplates = {
     StrokeTemplate(name: '橫', points: [Offset(0.25, 0.50), Offset(0.75, 0.50)]),
     StrokeTemplate(name: '豎', points: [Offset(0.50, 0.20), Offset(0.50, 0.80)]),
     StrokeTemplate(name: '橫', points: [Offset(0.10, 0.80), Offset(0.90, 0.80)]),
+  ]),
+
+  //
+  // 注音符號（教育部國語注音符號手冊筆畫數）
+  //
+  'ㄅ': const CharacterTemplate(char: 'ㄅ', strokes: [
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.70, 0.18),
+      Offset(0.28, 0.22),
+      Offset(0.22, 0.55),
+      Offset(0.38, 0.78),
+      Offset(0.72, 0.72),
+    ]),
+  ]),
+  'ㄆ': const CharacterTemplate(char: 'ㄆ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.62, 0.12), Offset(0.22, 0.42)]),
+    StrokeTemplate(name: '橫撇', points: [
+      Offset(0.28, 0.48),
+      Offset(0.78, 0.48),
+      Offset(0.42, 0.88),
+    ]),
+  ]),
+  'ㄇ': const CharacterTemplate(char: 'ㄇ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.22, 0.18), Offset(0.22, 0.82)]),
+    StrokeTemplate(name: '橫折', points: [
+      Offset(0.22, 0.18),
+      Offset(0.78, 0.18),
+      Offset(0.78, 0.82),
+    ]),
+  ]),
+  'ㄈ': const CharacterTemplate(char: 'ㄈ', strokes: [
+    StrokeTemplate(name: '橫折', points: [
+      Offset(0.78, 0.20),
+      Offset(0.28, 0.20),
+      Offset(0.28, 0.80),
+    ]),
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.50), Offset(0.72, 0.50)]),
+  ]),
+  'ㄉ': const CharacterTemplate(char: 'ㄉ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.62, 0.12), Offset(0.28, 0.55)]),
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.30, 0.42),
+      Offset(0.78, 0.42),
+      Offset(0.62, 0.88),
+      Offset(0.42, 0.82),
+    ]),
+  ]),
+  'ㄊ': const CharacterTemplate(char: 'ㄊ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.22), Offset(0.78, 0.22)]),
+    StrokeTemplate(name: '撇', points: [Offset(0.50, 0.22), Offset(0.18, 0.85)]),
+    StrokeTemplate(name: '捺', points: [Offset(0.50, 0.22), Offset(0.82, 0.85)]),
+  ]),
+  'ㄋ': const CharacterTemplate(char: 'ㄋ', strokes: [
+    StrokeTemplate(name: '橫折折鉤', points: [
+      Offset(0.22, 0.22),
+      Offset(0.78, 0.22),
+      Offset(0.55, 0.48),
+      Offset(0.78, 0.72),
+      Offset(0.42, 0.88),
+    ]),
+  ]),
+  'ㄌ': const CharacterTemplate(char: 'ㄌ', strokes: [
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.28, 0.22),
+      Offset(0.72, 0.22),
+      Offset(0.62, 0.78),
+      Offset(0.42, 0.72),
+    ]),
+    StrokeTemplate(name: '撇', points: [Offset(0.55, 0.42), Offset(0.22, 0.88)]),
+  ]),
+  'ㄍ': const CharacterTemplate(char: 'ㄍ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.55, 0.15), Offset(0.18, 0.85)]),
+    StrokeTemplate(name: '捺', points: [Offset(0.45, 0.15), Offset(0.82, 0.85)]),
+  ]),
+  'ㄎ': const CharacterTemplate(char: 'ㄎ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.22), Offset(0.78, 0.22)]),
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.50, 0.22),
+      Offset(0.50, 0.52),
+      Offset(0.78, 0.52),
+      Offset(0.62, 0.88),
+      Offset(0.38, 0.82),
+    ]),
+  ]),
+  'ㄏ': const CharacterTemplate(char: 'ㄏ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.22), Offset(0.78, 0.22)]),
+    StrokeTemplate(name: '撇', points: [Offset(0.38, 0.22), Offset(0.22, 0.88)]),
+  ]),
+  'ㄐ': const CharacterTemplate(char: 'ㄐ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.42, 0.15), Offset(0.42, 0.78)]),
+    StrokeTemplate(name: '豎鉤', points: [
+      Offset(0.68, 0.22),
+      Offset(0.68, 0.72),
+      Offset(0.48, 0.88),
+    ]),
+  ]),
+  'ㄑ': const CharacterTemplate(char: 'ㄑ', strokes: [
+    StrokeTemplate(name: '撇捺', points: [
+      Offset(0.72, 0.18),
+      Offset(0.28, 0.50),
+      Offset(0.72, 0.85),
+    ]),
+  ]),
+  'ㄒ': const CharacterTemplate(char: 'ㄒ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.28), Offset(0.78, 0.28)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.50, 0.28), Offset(0.50, 0.85)]),
+  ]),
+  'ㄓ': const CharacterTemplate(char: 'ㄓ', strokes: [
+    StrokeTemplate(name: '點', points: [Offset(0.50, 0.12), Offset(0.50, 0.22)]),
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.32), Offset(0.78, 0.32)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.50, 0.32), Offset(0.50, 0.58)]),
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.72), Offset(0.72, 0.72)]),
+  ]),
+  'ㄔ': const CharacterTemplate(char: 'ㄔ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.55, 0.12), Offset(0.28, 0.38)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.42, 0.28), Offset(0.42, 0.85)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.68, 0.35), Offset(0.68, 0.85)]),
+  ]),
+  'ㄕ': const CharacterTemplate(char: 'ㄕ', strokes: [
+    StrokeTemplate(name: '橫折', points: [
+      Offset(0.28, 0.18),
+      Offset(0.72, 0.18),
+      Offset(0.72, 0.48),
+    ]),
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.48), Offset(0.72, 0.48)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.42, 0.48), Offset(0.42, 0.88)]),
+  ]),
+  'ㄖ': const CharacterTemplate(char: 'ㄖ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.28, 0.18), Offset(0.28, 0.82)]),
+    StrokeTemplate(name: '橫折', points: [
+      Offset(0.28, 0.18),
+      Offset(0.72, 0.18),
+      Offset(0.72, 0.82),
+    ]),
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.82), Offset(0.72, 0.82)]),
+    StrokeTemplate(name: '點', points: [Offset(0.50, 0.45), Offset(0.50, 0.55)]),
+  ]),
+  'ㄗ': const CharacterTemplate(char: 'ㄗ', strokes: [
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.28, 0.22),
+      Offset(0.72, 0.22),
+      Offset(0.62, 0.72),
+      Offset(0.42, 0.65),
+    ]),
+    StrokeTemplate(name: '豎', points: [Offset(0.50, 0.42), Offset(0.50, 0.88)]),
+  ]),
+  'ㄘ': const CharacterTemplate(char: 'ㄘ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.22, 0.28), Offset(0.78, 0.28)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.50, 0.28),
+      Offset(0.50, 0.72),
+      Offset(0.72, 0.85),
+    ]),
+  ]),
+  'ㄙ': const CharacterTemplate(char: 'ㄙ', strokes: [
+    StrokeTemplate(name: '撇折', points: [
+      Offset(0.55, 0.18),
+      Offset(0.28, 0.48),
+      Offset(0.62, 0.55),
+    ]),
+    StrokeTemplate(name: '點', points: [Offset(0.55, 0.68), Offset(0.62, 0.82)]),
+  ]),
+  'ㄚ': const CharacterTemplate(char: 'ㄚ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.50, 0.12), Offset(0.50, 0.55)]),
+    StrokeTemplate(name: '撇', points: [Offset(0.50, 0.55), Offset(0.18, 0.88)]),
+    StrokeTemplate(name: '捺', points: [Offset(0.50, 0.55), Offset(0.82, 0.88)]),
+  ]),
+  'ㄛ': const CharacterTemplate(char: 'ㄛ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.55, 0.15), Offset(0.28, 0.42)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.42, 0.35),
+      Offset(0.42, 0.72),
+      Offset(0.72, 0.85),
+    ]),
+  ]),
+  'ㄜ': const CharacterTemplate(char: 'ㄜ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.28), Offset(0.72, 0.28)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.50, 0.28),
+      Offset(0.50, 0.72),
+      Offset(0.72, 0.85),
+    ]),
+  ]),
+  'ㄝ': const CharacterTemplate(char: 'ㄝ', strokes: [
+    StrokeTemplate(name: '橫折', points: [
+      Offset(0.28, 0.22),
+      Offset(0.72, 0.22),
+      Offset(0.72, 0.55),
+    ]),
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.55), Offset(0.72, 0.55)]),
+    StrokeTemplate(name: '豎', points: [Offset(0.42, 0.55), Offset(0.42, 0.88)]),
+  ]),
+  'ㄞ': const CharacterTemplate(char: 'ㄞ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.58, 0.12), Offset(0.22, 0.55)]),
+    StrokeTemplate(name: '捺', points: [Offset(0.42, 0.35), Offset(0.78, 0.72)]),
+    StrokeTemplate(name: '豎彎', points: [
+      Offset(0.55, 0.48),
+      Offset(0.55, 0.82),
+      Offset(0.78, 0.88),
+    ]),
+  ]),
+  'ㄟ': const CharacterTemplate(char: 'ㄟ', strokes: [
+    StrokeTemplate(name: '捺', points: [Offset(0.28, 0.22), Offset(0.78, 0.82)]),
+  ]),
+  'ㄠ': const CharacterTemplate(char: 'ㄠ', strokes: [
+    StrokeTemplate(name: '撇折', points: [
+      Offset(0.55, 0.15),
+      Offset(0.28, 0.42),
+      Offset(0.55, 0.48),
+    ]),
+    StrokeTemplate(name: '點', points: [Offset(0.62, 0.28), Offset(0.72, 0.42)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.48, 0.55),
+      Offset(0.48, 0.82),
+      Offset(0.72, 0.88),
+    ]),
+  ]),
+  'ㄡ': const CharacterTemplate(char: 'ㄡ', strokes: [
+    StrokeTemplate(name: '橫撇', points: [
+      Offset(0.28, 0.28),
+      Offset(0.72, 0.28),
+      Offset(0.38, 0.72),
+    ]),
+    StrokeTemplate(name: '捺', points: [Offset(0.48, 0.48), Offset(0.78, 0.82)]),
+  ]),
+  'ㄢ': const CharacterTemplate(char: 'ㄢ', strokes: [
+    StrokeTemplate(name: '點', points: [Offset(0.55, 0.15), Offset(0.62, 0.28)]),
+    StrokeTemplate(name: '橫折鉤', points: [
+      Offset(0.28, 0.38),
+      Offset(0.72, 0.38),
+      Offset(0.58, 0.85),
+      Offset(0.38, 0.78),
+    ]),
+  ]),
+  'ㄣ': const CharacterTemplate(char: 'ㄣ', strokes: [
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.42, 0.18),
+      Offset(0.42, 0.72),
+      Offset(0.72, 0.85),
+    ]),
+  ]),
+  'ㄤ': const CharacterTemplate(char: 'ㄤ', strokes: [
+    StrokeTemplate(name: '橫', points: [Offset(0.28, 0.22), Offset(0.72, 0.22)]),
+    StrokeTemplate(name: '撇', points: [Offset(0.50, 0.22), Offset(0.22, 0.72)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.55, 0.38),
+      Offset(0.55, 0.78),
+      Offset(0.78, 0.88),
+    ]),
+  ]),
+  'ㄥ': const CharacterTemplate(char: 'ㄥ', strokes: [
+    StrokeTemplate(name: '折', points: [
+      Offset(0.72, 0.22),
+      Offset(0.28, 0.22),
+      Offset(0.55, 0.55),
+      Offset(0.28, 0.85),
+    ]),
+  ]),
+  'ㄦ': const CharacterTemplate(char: 'ㄦ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.42, 0.18), Offset(0.22, 0.78)]),
+    StrokeTemplate(name: '豎彎鉤', points: [
+      Offset(0.55, 0.22),
+      Offset(0.55, 0.72),
+      Offset(0.78, 0.85),
+    ]),
+  ]),
+  'ㄧ': const CharacterTemplate(char: 'ㄧ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.50, 0.12), Offset(0.50, 0.88)]),
+  ]),
+  'ㄨ': const CharacterTemplate(char: 'ㄨ', strokes: [
+    StrokeTemplate(name: '撇', points: [Offset(0.72, 0.18), Offset(0.28, 0.78)]),
+    StrokeTemplate(name: '捺', points: [Offset(0.38, 0.42), Offset(0.78, 0.82)]),
+  ]),
+  'ㄩ': const CharacterTemplate(char: 'ㄩ', strokes: [
+    StrokeTemplate(name: '豎', points: [Offset(0.32, 0.18), Offset(0.32, 0.78)]),
+    StrokeTemplate(name: '豎折', points: [
+      Offset(0.68, 0.18),
+      Offset(0.68, 0.78),
+      Offset(0.32, 0.78),
+    ]),
   ]),
 };
 

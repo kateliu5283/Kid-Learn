@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kid_learn/models/lesson.dart';
 import 'package:kid_learn/models/lesson_block.dart';
 import 'package:kid_learn/widgets/lesson_teaching_view.dart';
+import 'package:kid_learn/widgets/vertical_zhuyin.dart';
+
 
 void main() {
   const meaning = '指比較近的人或東西・11 畫';
@@ -71,8 +73,12 @@ void main() {
     expect(meaningSize.height, lessThan(40));
     expect(meaningSize.width, greaterThan(140));
 
-    final firstChar = tester.getTopLeft(find.text('這').first);
-    final secondChar = tester.getTopLeft(find.text('是').first);
+    // 標題也會拆成注音字；取最後兩個生字列（這、是）。
+    final chars = find.byType(CharWithZhuyin);
+    expect(chars.evaluate().length, greaterThanOrEqualTo(2));
+    final count = chars.evaluate().length;
+    final firstChar = tester.getTopLeft(chars.at(count - 2));
+    final secondChar = tester.getTopLeft(chars.at(count - 1));
     expect(secondChar.dy, greaterThan(firstChar.dy + 20));
   });
 
@@ -84,8 +90,11 @@ void main() {
     expect(meaningSize.height, lessThan(40));
     expect(meaningSize.width, greaterThan(140));
 
-    final firstChar = tester.getTopLeft(find.text('這').first);
-    final secondChar = tester.getTopLeft(find.text('是').first);
+    final chars = find.byType(CharWithZhuyin);
+    expect(chars.evaluate().length, greaterThanOrEqualTo(2));
+    final count = chars.evaluate().length;
+    final firstChar = tester.getTopLeft(chars.at(count - 2));
+    final secondChar = tester.getTopLeft(chars.at(count - 1));
     expect(secondChar.dy, greaterThan(firstChar.dy + 20));
   });
 }

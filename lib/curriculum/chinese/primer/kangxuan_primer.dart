@@ -232,16 +232,34 @@ final List<Lesson> kKangxuanPrimerLessons = [
     publisher: TextbookPublisher.kangxuan,
     unit: 4,
     title: '複習一',
-    summary: '複習貓咪、鵝寶寶、河馬和河狸的符號與四聲',
+    summary: '把貓咪、鵝寶寶、河馬和河狸學過的符號再練一次',
+    isReview: true,
     passage:
-        '前三課認識了好多符號。聲母放前面，韻母放後面，再標上聲調，就成了一個字音。ㄚ 可以讀成四種高低：一聲高高平、二聲往上揚、三聲先降再揚、四聲快快降下。現在把前三課的符號找出來，再拼一拼看過的字。',
+        '前三課認識了好多符號。聲母放前面，韻母放後面，再標上聲調，就成了一個字音。ㄚ 可以讀成四種高低：一聲高高平、二聲往上揚、三聲先降再揚、四聲快快降下。複習一沒有新的生字，把前三課的符號找出來，再拼一拼看過的字。',
     symbols: const [
+      // 第一課「貓咪」
       SymbolCue('ㄅ', '爸', 'ㄅㄚˋ'),
+      SymbolCue('ㄆ', '跑', 'ㄆㄠˇ'),
+      SymbolCue('ㄇ', '咪', 'ㄇㄧ'),
+      SymbolCue('ㄉ', '大', 'ㄉㄚˋ'),
+      SymbolCue('ㄧ', '衣', 'ㄧ'),
+      SymbolCue('ㄠ', '貓', 'ㄇㄠ'),
+      // 第二課「鵝寶寶」
+      SymbolCue('ㄈ', '飛', 'ㄈㄟ'),
+      SymbolCue('ㄏ', '河', 'ㄏㄜˊ'),
       SymbolCue('ㄓ', '隻', 'ㄓ'),
+      SymbolCue('ㄔ', '吃', 'ㄔ'),
+      SymbolCue('ㄨ', '五', 'ㄨˇ'),
+      SymbolCue('ㄚ', '大', 'ㄉㄚˋ'),
+      SymbolCue('ㄜ', '鵝', 'ㄜˊ'),
+      // 第三課「河馬和河狸」
+      SymbolCue('ㄌ', '狸', 'ㄌㄧˊ'),
+      SymbolCue('ㄑ', '去', 'ㄑㄩˋ'),
       SymbolCue('ㄗ', '在', 'ㄗㄞˋ'),
+      SymbolCue('ㄩ', '魚', 'ㄩˊ'),
+      SymbolCue('ㄛ', '我', 'ㄨㄛˇ'),
       SymbolCue('ㄢ', '安', 'ㄢ'),
       SymbolCue('ㄤ', '旁', 'ㄆㄤˊ'),
-      SymbolCue('ㄨㄛ', '我', 'ㄨㄛˇ'),
     ],
     objectives: const [
       '能複習第一課到第三課的聲母和韻母',
@@ -249,9 +267,9 @@ final List<Lesson> kKangxuanPrimerLessons = [
       '能分辨 ㄓ／ㄗ、ㄢ／ㄤ',
     ],
     keyPoints: const [
+      '複習課沒有新的生字，只練前面學過的',
       '拼讀順序：聲母 → 韻母 → 聲調',
-      'ㄓ 翹舌，ㄗ 平舌',
-      '一聲平、二聲揚、三聲拐彎、四聲降',
+      'ㄓ 翹舌，ㄗ 平舌；一聲平、二聲揚、三聲拐彎、四聲降',
     ],
     vocabulary: const [
       VocabItem(term: '聲母', meaning: '一個字音最前面的音', example: '爸的聲母是 ㄅ'),
@@ -538,6 +556,7 @@ final List<Lesson> kKangxuanPrimerLessons = [
     publisher: TextbookPublisher.kangxuan,
     unit: 8,
     title: '複習二',
+    isReview: true,
     summary: '複習笑嘻嘻、翹翹板、謝謝老師的結合韻',
     passage:
         '第四課到第六課開始出現結合韻。ㄧㄠ、ㄨㄢ、ㄧㄚ、ㄧㄡ、ㄧㄤ、ㄧㄝ、ㄨㄚ、ㄨㄛ、ㄨㄥ，都要連著讀。再把容易混的音放在一起：ㄕ 和 ㄙ、ㄜ 和 ㄛ、ㄣ 先留到下一課。現在抽題考考自己，看符號能不能立刻讀出來。',
@@ -570,7 +589,7 @@ final List<Lesson> kKangxuanPrimerLessons = [
       '老師說「是」或「四」，你指出 ㄕ 或 ㄙ',
       '各說一句：我笑嘻嘻。謝謝老師。',
     ],
-    tip: '複習二沒有新的課文故事，重點是把讀過的符號配對、拼對。',
+    tip: '複習二沒有新的生字，重點是把讀過的符號配對、拼對。',
     questions: [
       primerQ(
         id: 'kx08-q1',
@@ -842,6 +861,7 @@ final List<Lesson> kKangxuanPrimerLessons = [
     publisher: TextbookPublisher.kangxuan,
     unit: 12,
     title: '複習三',
+    isReview: true,
     summary: '總複習首冊符號，拼讀生活裡的詞',
     passage:
         '九課的符號都見過了。現在不依課次，改成看到詞就拼。爸、鵝、河、小、羊、兔、人、月，這些字分散在不同的課。能讀出來，就把聲母、韻母和聲調一起說。再回想三個故事：輪流玩、堅持走到終點、大家一起幫忙。',
