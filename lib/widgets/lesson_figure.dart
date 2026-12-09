@@ -274,7 +274,7 @@ class _CountTen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       children: [
         Wrap(
           spacing: 6,
@@ -284,8 +284,8 @@ class _CountTen extends StatelessWidget {
             for (var n = 1; n <= 10; n++) _NumberDot(n),
           ],
         ),
-        SizedBox(height: 12),
-        Row(
+        const SizedBox(height: 12),
+        const Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             _Dots(count: 4, color: Color(0xFFFF8A65)),
