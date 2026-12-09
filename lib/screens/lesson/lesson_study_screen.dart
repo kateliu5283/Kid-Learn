@@ -428,10 +428,12 @@ String _pageTitle(List<LessonBlock> blocks) {
   if (blocks.any((b) => b.kind == LessonBlockKind.phonics)) {
     final heading = blocks
         .where((b) => b.kind == LessonBlockKind.heading)
-        .map((b) => b.text)
-        .where((t) => t.startsWith('複習符號') || t.startsWith('本課符號'));
-    if (heading.any((t) => t.startsWith('複習'))) return '複習';
-    return '生字';
+        .map((b) => b.text);
+    if (heading.any((t) => t.startsWith('複習符號') || t.startsWith('匯總'))) {
+      return '複習';
+    }
+    if (heading.any((t) => t.startsWith('本課符號'))) return '符號';
+    return '符號';
   }
   if (blocks.any((b) => b.kind == LessonBlockKind.step)) return '跟著做';
   if (blocks.any((b) => b.kind == LessonBlockKind.tip)) return '想一想';

@@ -44,9 +44,16 @@ void main() {
 
   testWidgets('複習一沒有本課生字，改顯示符號複習手寫', (tester) async {
     final lesson = kKangxuanPrimerLessons.firstWhere((l) => l.title == '複習一');
+    expect(lesson.teachingBlocks.any((b) => b.text.startsWith('生字')), isFalse);
+    expect(lesson.content.contains('生字：'), isFalse);
+    expect(
+      lesson.writingPractice.map((g) => g.char),
+      containsAll(['ㄅ', 'ㄆ', 'ㄇ', 'ㄉ', 'ㄧ', 'ㄠ', 'ㄓ', 'ㄗ', 'ㄢ', 'ㄤ']),
+    );
     await _pump(tester, LessonDetailScreen(lesson: lesson));
     expect(find.text('生字手寫'), findsNothing);
     expect(find.text('符號複習手寫'), findsOneWidget);
+    expect(find.text('再寫前面幾課學過的符號'), findsOneWidget);
   });
 
   testWidgets('首冊課程可進入生字手寫，一下課程不出現這一步', (tester) async {

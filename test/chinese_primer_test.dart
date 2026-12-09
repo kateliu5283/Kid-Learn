@@ -119,12 +119,31 @@ void main() {
     final review1 = kKangxuanPrimerLessons.firstWhere((l) => l.title == '複習一');
     expect(isPrimerReviewLesson(review1), isTrue);
     expect(
+      review1.teachingBlocks.any((b) => b.text.startsWith('生字')),
+      isFalse,
+      reason: '複習一不應有獨立生字區塊',
+    );
+    expect(
       review1.teachingBlocks
           .where((b) => b.kind == LessonBlockKind.phonics)
           .map((b) => b.leading)
           .toList(),
       containsAll(['ㄅ', 'ㄆ', 'ㄇ', 'ㄉ', 'ㄧ', 'ㄠ', 'ㄓ', 'ㄗ', 'ㄢ', 'ㄤ']),
     );
+    // 手寫＝前三課符號匯總，不是新的本課生字
+    final prevSymbols = <String>{
+      for (final lesson in kKangxuanPrimerLessons.take(3))
+        for (final block in lesson.teachingBlocks)
+          if (block.kind == LessonBlockKind.phonics && block.leading != null)
+            block.leading!,
+    };
+    expect(
+      review1.writingPractice.map((g) => g.char).toSet(),
+      prevSymbols,
+    );
+    final reviewSet = writingSetFor(review1)!;
+    expect(reviewSet.description, contains('複習符號'));
+    expect(reviewSet.description, isNot(contains('個生字')));
 
     final g1s1 = kLessons.where(
       (l) => l.subjectId == 'chinese' && l.grade == 1 && l.semester == Semester.first,
