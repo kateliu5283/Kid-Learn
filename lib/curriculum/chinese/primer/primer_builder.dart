@@ -232,11 +232,17 @@ const _extraMeanings = [
   '一種交通號誌',
 ];
 
-bool _isInitial(String symbol) =>
+/// 單音是否為聲母（不含結合韻、韻母）。
+bool isZhuyinInitial(String symbol) =>
     symbol.length == 1 && _initials.contains(symbol);
 
-String _bareReading(String reading) =>
+/// 去掉聲調符號的注音。
+String bareZhuyinReading(String reading) =>
     reading.replaceAll(RegExp(r'[ˊˇˋ˙]'), '');
+
+bool _isInitial(String symbol) => isZhuyinInitial(symbol);
+
+String _bareReading(String reading) => bareZhuyinReading(reading);
 
 /// 錯誤選項不能也出現在這個字的注音裡，避免一題有兩個都說得通的答案。
 bool _symbolInsideReading(String reading, String symbol) =>
