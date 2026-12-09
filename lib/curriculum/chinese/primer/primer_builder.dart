@@ -117,7 +117,7 @@ $tip
       ),
       LessonBlock(
         kind: LessonBlockKind.paragraph,
-        text: '這幾個例字可以在「生字手寫」裡一筆一畫練習：$writingLine。',
+        text: '首冊生字是注音符號，可在「生字手寫」裡一筆一畫練習：$writingLine。',
       ),
       const LessonBlock(kind: LessonBlockKind.heading, text: '練習'),
       for (var i = 0; i < practiceSteps.length; i++)
@@ -338,128 +338,74 @@ List<Question> _expandQuestions({
   return questions;
 }
 
+/// 首冊要寫的是注音符號；例字只放在說明裡對照發音。
 List<WritingGlyph> _writingGlyphs(List<SymbolCue> symbols) {
-  final chosen = <String, SymbolCue>{};
-  for (final symbol in symbols) {
-    if (symbol.word.runes.length != 1) continue;
-    final previous = chosen[symbol.word];
-    if (previous == null || symbol.reading.length > previous.reading.length) {
-      chosen[symbol.word] = symbol;
-    }
-  }
+  final seen = <String>{};
   return [
-    for (final symbol in chosen.values)
-      WritingGlyph(
-        char: symbol.word,
-        zhuyin: symbol.reading,
-        meaning: '例字，用來練習 ${symbol.symbol}',
-        strokes: _strokesOf(symbol.word),
-      ),
+    for (final symbol in symbols)
+      if (seen.add(symbol.symbol))
+        WritingGlyph(
+          char: symbol.symbol,
+          zhuyin: symbol.word,
+          meaning: '例字：${symbol.word}（${symbol.reading}）',
+          strokes: _strokesOfZhuyin(symbol.symbol),
+        ),
   ];
 }
 
-int _strokesOf(String char) {
-  final strokes = _strokeCounts[char];
-  if (strokes == null) {
-    throw StateError('缺少生字筆畫數：$char');
+int _strokesOfZhuyin(String symbol) {
+  var total = 0;
+  for (final rune in symbol.runes) {
+    final part = String.fromCharCode(rune);
+    final strokes = _zhuyinStrokeCounts[part];
+    if (strokes == null) {
+      throw StateError('缺少注音筆畫數：$part（來自 $symbol）');
+    }
+    total += strokes;
   }
-  return strokes;
+  if (total == 0) {
+    throw StateError('注音符號不可為空');
+  }
+  return total;
 }
 
-const _strokeCounts = <String, int>{
-  '一': 1,
-  '七': 2,
-  '人': 2,
-  '八': 2,
-  '下': 3,
-  '大': 3,
-  '子': 3,
-  '小': 3,
-  '也': 3,
-  '三': 3,
-  '中': 4,
-  '天': 4,
-  '木': 4,
-  '日': 4,
-  '月': 4,
-  '王': 4,
-  '文': 4,
-  '五': 4,
-  '公': 4,
-  '四': 5,
-  '去': 5,
-  '可': 5,
-  '用': 5,
-  '衣': 6,
-  '安': 6,
-  '早': 6,
-  '有': 6,
-  '羊': 6,
-  '吃': 6,
-  '在': 6,
-  '收': 6,
-  '好': 6,
-  '我': 7,
-  '你': 7,
-  '快': 7,
-  '字': 6,
-  '唷': 10,
-  '爸': 8,
-  '來': 8,
-  '兒': 8,
-  '玩': 8,
-  '拉': 8,
-  '阿': 8,
-  '怕': 8,
-  '青': 8,
-  '河': 8,
-  '飛': 9,
-  '咪': 9,
-  '是': 9,
-  '很': 9,
-  '音': 9,
-  '英': 9,
-  '草': 10,
-  '為': 9,
-  '風': 9,
-  '高': 10,
-  '旁': 10,
-  '家': 10,
-  '笑': 10,
-  '隻': 10,
-  '翁': 10,
-  '恩': 10,
-  '紙': 10,
-  '個': 10,
-  '狸': 10,
-  '兔': 8,
-  '菜': 12,
-  '崖': 11,
-  '排': 11,
-  '晚': 11,
-  '魚': 11,
-  '跑': 12,
-  '畫': 12,
-  '登': 12,
-  '雲': 12,
-  '陽': 12,
-  '喔': 12,
-  '黑': 12,
-  '媽': 13,
-  '會': 13,
-  '搖': 13,
-  '摸': 14,
-  '園': 13,
-  '圓': 13,
-  '誒': 14,
-  '滴': 14,
-  '踏': 15,
-  '糖': 16,
-  '貓': 16,
-  '鴨': 16,
-  '機': 16,
-  '顆': 17,
-  '聲': 17,
-  '鵝': 18,
-  '聽': 22,
+/// 教育部《國語注音符號手冊》筆畫數；結合韻為各符相加。
+const _zhuyinStrokeCounts = <String, int>{
+  'ㄅ': 1,
+  'ㄆ': 2,
+  'ㄇ': 2,
+  'ㄈ': 2,
+  'ㄉ': 2,
+  'ㄊ': 3,
+  'ㄋ': 1,
+  'ㄌ': 2,
+  'ㄍ': 2,
+  'ㄎ': 2,
+  'ㄏ': 2,
+  'ㄐ': 2,
+  'ㄑ': 1,
+  'ㄒ': 2,
+  'ㄓ': 4,
+  'ㄔ': 3,
+  'ㄕ': 3,
+  'ㄖ': 4,
+  'ㄗ': 2,
+  'ㄘ': 2,
+  'ㄙ': 2,
+  'ㄚ': 3,
+  'ㄛ': 2,
+  'ㄜ': 2,
+  'ㄝ': 3,
+  'ㄞ': 3,
+  'ㄟ': 1,
+  'ㄠ': 3,
+  'ㄡ': 2,
+  'ㄢ': 2,
+  'ㄣ': 1,
+  'ㄤ': 3,
+  'ㄥ': 1,
+  'ㄦ': 2,
+  'ㄧ': 1,
+  'ㄨ': 2,
+  'ㄩ': 2,
 };
