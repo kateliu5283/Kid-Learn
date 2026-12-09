@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../widgets/vertical_zhuyin.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../../curriculum/handwriting/character_sets.dart';
 import '../../curriculum/handwriting/stroke_templates.dart';
@@ -288,25 +289,20 @@ class _HandwritingPracticeScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      _current.char,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _current.zhuyin,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
+                CharWithZhuyin(
+                  char: _current.char,
+                  reading: _current.zhuyin,
+                  charStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  zhuyinStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

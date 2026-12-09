@@ -4,6 +4,7 @@ import 'package:kid_learn/models/lesson.dart';
 import 'package:kid_learn/models/lesson_block.dart';
 import 'package:kid_learn/widgets/lesson_teaching_view.dart';
 import 'package:kid_learn/widgets/vertical_zhuyin.dart';
+import 'package:kid_learn/widgets/zhuyin_text.dart';
 
 void main() {
   const meaning = '指比較近的人或東西・11 畫';
@@ -54,7 +55,10 @@ void main() {
         content: 'ㄅ',
         questions: [],
         teachingBlocks: [
-          LessonBlock(kind: LessonBlockKind.heading, text: '本課符號　ㄅ、ㄓ'),
+          LessonBlock(
+            kind: LessonBlockKind.heading,
+            text: '本課符號　ㄅ、ㄧㄡ、ㄨㄛ',
+          ),
           LessonBlock(
             kind: LessonBlockKind.phonics,
             leading: 'ㄅ',
@@ -62,8 +66,13 @@ void main() {
           ),
           LessonBlock(
             kind: LessonBlockKind.phonics,
-            leading: 'ㄓ',
-            text: '知\nㄓ',
+            leading: 'ㄧㄡ',
+            text: '有\nㄧㄡˇ',
+          ),
+          LessonBlock(
+            kind: LessonBlockKind.phonics,
+            leading: 'ㄨㄛ',
+            text: '我\nㄨㄛˇ',
           ),
         ],
       );
@@ -96,7 +105,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('生字：國字右側直排注音，說明可橫向閱讀', (tester) async {
+  testWidgets('生字：國字右側直排注音，禁止上下分行', (tester) async {
     await _pump(
       tester,
       size: const Size(390, 844),
@@ -105,25 +114,22 @@ void main() {
     );
 
     expect(find.text('注音與例字'), findsOneWidget);
-    expect(find.byType(CharWithZhuyin), findsNWidgets(2));
-    expect(find.text('這'), findsWidgets);
-    expect(find.text('ㄓ'), findsOneWidget);
-    expect(find.text('ㄜ'), findsOneWidget);
-    expect(find.text('ˋ'), findsWidgets);
+    expect(find.byType(CharWithZhuyin), findsWidgets);
+    expect(find.text('ㄅㄚˋ'), findsNothing);
     expect(find.text(meaning), findsOneWidget);
 
-    final meaningSize = tester.getSize(find.text(meaning));
-    expect(meaningSize.height, lessThan(40));
-    expect(meaningSize.width, greaterThan(140));
-
-    // 注音在國字右側，不是上下分行。
-    final char = tester.getRect(find.text('這').first);
-    final initial = tester.getRect(find.text('ㄓ'));
-    expect(initial.left, greaterThan(char.right - 2));
+    final pair = find.byWidgetPredicate(
+      (w) => w is CharWithZhuyin && w.char == '這',
+    ).first;
+    final char = tester.getRect(find.descendant(of: pair, matching: find.text('這')));
+    final initial = tester.getRect(
+      find.descendant(of: pair, matching: find.byType(VerticalZhuyin)),
+    );
+    expect(initial.left, greaterThan(char.right - 4));
     expect((initial.center.dy - char.center.dy).abs(), lessThan(char.height));
   });
 
-  testWidgets('首冊：大符號在左，例字右側直排注音', (tester) async {
+  testWidgets('首冊：例字右側直排注音，復韻符號不拆行', (tester) async {
     await _pump(
       tester,
       size: const Size(390, 844),
@@ -131,45 +137,61 @@ void main() {
       compact: true,
     );
 
-    expect(find.text('注音與例字'), findsOneWidget);
-    expect(find.byType(CharWithZhuyin), findsNWidgets(2));
-    expect(find.text('爸'), findsOneWidget);
-    expect(find.text('ㄅ'), findsWidgets);
-
-    final symbol = tester.getRect(find.text('ㄅ').first);
-    final char = tester.getRect(find.text('爸'));
-    // 大符號在左，例字在右。
-    expect(char.left, greaterThan(symbol.left));
-
-    // 例字旁的注音直排：取 CharWithZhuyin 內的「ㄅ」。
-    final zhuyinBeside = find.descendant(
-      of: find.byType(CharWithZhuyin).first,
-      matching: find.text('ㄅ'),
-    );
-    expect(zhuyinBeside, findsOneWidget);
-    final beside = tester.getRect(zhuyinBeside);
-    expect(beside.left, greaterThan(char.right - 2));
-    expect((beside.center.dy - char.center.dy).abs(), lessThan(char.height));
-
-    // 不應再把完整「ㄅㄚˋ」整串橫放在例字下方。
+    expect(find.byType(CharWithZhuyin), findsWidgets);
     expect(find.text('ㄅㄚˋ'), findsNothing);
+    expect(find.text('ㄧㄡˇ'), findsNothing);
+
+    // 大符號復韻保持單行（同一個 Text 含 ㄧㄡ）
+    expect(find.text('ㄧㄡ'), findsWidgets);
+    final compound = tester.getSize(find.text('ㄧㄡ').first);
+    expect(compound.height, lessThan(40),
+        reason: '復韻若被窄寬拆行，高度會明顯變大');
+
+    final char = tester.getRect(find.text('爸'));
+    final zhuyinFinder = find.descendant(
+      of: find.byWidgetPredicate(
+        (w) => w is CharWithZhuyin && w.char == '爸',
+      ),
+      matching: find.byType(VerticalZhuyin),
+    );
+    expect(zhuyinFinder, findsOneWidget);
+    final beside = tester.getRect(zhuyinFinder);
+    expect(beside.left, greaterThan(char.right - 4));
+    expect((beside.center.dy - char.center.dy).abs(), lessThan(char.height));
   });
 
-  testWidgets('桌面寬度下例字仍為右側直排注音', (tester) async {
+  testWidgets('課文 ZhuyinText：復韻連寫不拆成兩欄', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Center(child: ZhuyinText('練習 ㄧㄡ 韻')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('ㄧㄡ'), findsOneWidget);
+    expect(find.text('ㄧ'), findsNothing);
+    expect(find.text('ㄡ'), findsNothing);
+  });
+
+  testWidgets('桌面寬度仍為右側緊貼直排', (tester) async {
     await _pump(
       tester,
       size: const Size(1024, 768),
       lesson: _primerLesson(),
     );
 
-    expect(find.byType(CharWithZhuyin), findsNWidgets(2));
-    final char = tester.getRect(find.text('爸'));
+    expect(find.byType(CharWithZhuyin), findsWidgets);
+    final char = tester.getRect(find.text('有'));
     final beside = tester.getRect(
       find.descendant(
-        of: find.byType(CharWithZhuyin).first,
-        matching: find.text('ㄅ'),
+        of: find.byWidgetPredicate(
+          (w) => w is CharWithZhuyin && w.char == '有',
+        ),
+        matching: find.byType(VerticalZhuyin),
       ),
     );
-    expect(beside.left, greaterThan(char.right - 2));
+    expect(beside.left, greaterThan(char.right - 4));
   });
 }

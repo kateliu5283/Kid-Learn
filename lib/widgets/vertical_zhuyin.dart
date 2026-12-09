@@ -6,8 +6,11 @@ const _toneMarks = {'ˊ', 'ˇ', 'ˋ', '˙'};
 bool looksLikeZhuyin(String text) {
   final t = text.trim();
   if (t.isEmpty) return false;
-  return RegExp(r'^[ㄅ-ㄩㄧㄨㄩ˙ˊˇˋ\s]+$').hasMatch(t);
+  return RegExp(r'^[ㄅ-ㄩ˙ˊˇˋ\s]+$').hasMatch(t);
 }
+
+bool isZhuyinChar(String ch) =>
+    ch.isNotEmpty && RegExp(r'^[ㄅ-ㄩ˙ˊˇˋ]$').hasMatch(ch);
 
 @visibleForTesting
 class ZhuyinParts {
@@ -34,7 +37,7 @@ ZhuyinParts splitZhuyinReading(String reading) {
   return ZhuyinParts(symbols, tone);
 }
 
-/// 注音直排（聲調在右側）。
+/// 注音直排（聲調在右側）。緊湊一欄，不把復韻拆成鬆散多列。
 class VerticalZhuyin extends StatelessWidget {
   final String reading;
   final TextStyle? style;
@@ -47,39 +50,50 @@ class VerticalZhuyin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = style ??
-        TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          height: 1.05,
-          color: Colors.grey.shade800,
-        );
+    final fontSize = style?.fontSize ?? 12;
+    final base = (style ??
+            TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: Colors.grey.shade800,
+            ))
+        .copyWith(
+      height: 1,
+      fontSize: fontSize,
+      letterSpacing: 0,
+    );
     final parts = splitZhuyinReading(reading);
     if (parts.symbols.isEmpty && parts.tone == null) {
       return const SizedBox.shrink();
     }
 
+    // 單一 Text 直排（以換行連接），避免多個 Text 造成鬆散「獨立字元列」。
+    final stacked = parts.symbols.join('\n');
+    final columnWidth = fontSize * 1.05;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final symbol in parts.symbols)
-              Text(symbol, style: base, textAlign: TextAlign.center),
-          ],
+        SizedBox(
+          width: columnWidth,
+          child: Text(
+            stacked,
+            textAlign: TextAlign.center,
+            softWrap: false,
+            style: base,
+          ),
         ),
         if (parts.tone != null) ...[
-          const SizedBox(width: 1),
-          Text(parts.tone!, style: base),
+          SizedBox(width: fontSize * 0.05),
+          Text(parts.tone!, style: base, softWrap: false),
         ],
       ],
     );
   }
 }
 
-/// 課本式：國字在左，注音直排緊貼右側。
+/// 課本式：國字在左，注音直排緊貼右側，同一視覺單元。
 class CharWithZhuyin extends StatelessWidget {
   final String char;
   final String reading;
@@ -96,19 +110,24 @@ class CharWithZhuyin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = charStyle ??
-        const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          height: 1.1,
-        );
-    final ruby = zhuyinStyle ??
-        TextStyle(
-          fontSize: (base.fontSize ?? 22) * 0.42,
-          fontWeight: FontWeight.w600,
-          height: 1.05,
-          color: Colors.grey.shade800,
-        );
+    final base = (charStyle ??
+            const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+            ))
+        .copyWith(height: 1.05);
+    final rubySize = (base.fontSize ?? 22) * 0.36;
+    final ruby = (zhuyinStyle ??
+            TextStyle(
+              fontSize: rubySize,
+              fontWeight: FontWeight.w700,
+              color: Colors.grey.shade800,
+            ))
+        .copyWith(
+      fontSize: zhuyinStyle?.fontSize ?? rubySize,
+      height: 1,
+      letterSpacing: 0,
+    );
 
     return Semantics(
       label: '$char $reading',
@@ -117,10 +136,44 @@ class CharWithZhuyin extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(char, style: base),
-          const SizedBox(width: 2),
+          Text(char, style: base, softWrap: false),
+          const SizedBox(width: 1),
           VerticalZhuyin(reading, style: ruby),
         ],
+      ),
+    );
+  }
+}
+
+/// 大注音符號（可含復韻如 ㄧㄡ、ㄨㄛ）：禁止窄寬換行拆成兩列。
+class ZhuyinSymbolLabel extends StatelessWidget {
+  final String symbol;
+  final TextStyle? style;
+  final double? maxWidth;
+
+  const ZhuyinSymbolLabel(
+    this.symbol, {
+    super.key,
+    this.style,
+    this.maxWidth,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final child = Text(
+      symbol,
+      softWrap: false,
+      maxLines: 1,
+      overflow: TextOverflow.visible,
+      textAlign: TextAlign.center,
+      style: style,
+    );
+    if (maxWidth == null) return child;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth!),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: child,
       ),
     );
   }
