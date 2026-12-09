@@ -8,6 +8,7 @@ void main() {
       completed: true,
       stars: 3,
       lastScore: 10,
+      lastTotal: 5,
       lastStudiedAt: DateTime.utc(2026, 1, 1),
     );
     final merged = mergeRemoteLesson(
@@ -22,6 +23,7 @@ void main() {
 
     expect(merged.stars, 3);
     expect(merged.lastScore, 5);
+    expect(merged.lastTotal, 5);
     expect(merged.completed, isTrue);
     expect(merged.lastStudiedAt, DateTime.utc(2026, 2, 1));
   });
