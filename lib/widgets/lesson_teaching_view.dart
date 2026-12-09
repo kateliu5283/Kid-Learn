@@ -4,6 +4,25 @@ import '../services/lesson_content_parser.dart';
 import '../models/lesson.dart';
 import 'lesson_figure.dart';
 import '../curriculum/pictures/lesson_pictures.dart';
+import 'zhuyin_text.dart';
+import 'vertical_zhuyin.dart';
+
+Widget _lessonBodyText(
+  String text, {
+  required bool withZhuyin,
+  TextStyle? style,
+  Color? color,
+  TextAlign? textAlign,
+}) {
+  if (withZhuyin) {
+    return ZhuyinText(text, style: style, color: color, textAlign: textAlign);
+  }
+  return Text(
+    text,
+    style: style?.copyWith(color: color) ?? (color == null ? null : TextStyle(color: color)),
+    textAlign: textAlign,
+  );
+}
 
 /// 以圖文卡片呈現單元教學內容（課文、範例、步驟、注音等）。
 class LessonTeachingView extends StatelessWidget {
@@ -45,10 +64,12 @@ class LessonTeachingView extends StatelessWidget {
     final parsed = this.blocks ??
         withLessonPictures(lesson, LessonContentParser.blocksFor(lesson));
     final allBlocks = parsed;
+    final withZhuyin = lessonNeedsZhuyin(lesson);
     if (allBlocks.isEmpty) {
       return _ParagraphCard(
         text: lesson.summary.isNotEmpty ? lesson.summary : lesson.content,
         accent: accent,
+        withZhuyin: withZhuyin,
       );
     }
 
@@ -57,7 +78,7 @@ class LessonTeachingView extends StatelessWidget {
         : allBlocks;
 
     if (!showSectionLabels) {
-      return _buildFlat(blocks);
+      return _buildFlat(blocks, withZhuyin: withZhuyin);
     }
 
     final sections = _groupSections(blocks);
@@ -67,7 +88,7 @@ class LessonTeachingView extends StatelessWidget {
         for (final section in sections) ...[
           _SectionHeader(label: section.label, icon: section.icon, color: accent),
           SizedBox(height: compact ? 8 : 10),
-          _buildFlat(section.blocks),
+          _buildFlat(section.blocks, withZhuyin: withZhuyin),
           SizedBox(height: compact ? 14 : 18),
         ],
         if (maxBlocks != null && allBlocks.length > maxBlocks!)
@@ -82,7 +103,7 @@ class LessonTeachingView extends StatelessWidget {
     );
   }
 
-  Widget _buildFlat(List<LessonBlock> blocks) {
+  Widget _buildFlat(List<LessonBlock> blocks, {required bool withZhuyin}) {
     final widgets = <Widget>[];
     var i = 0;
     while (i < blocks.length) {
@@ -95,7 +116,14 @@ class LessonTeachingView extends StatelessWidget {
         widgets.add(_PhonicsGridCard(blocks: group, accent: accent, compact: compact));
         continue;
       }
-      widgets.add(_BlockCard(block: blocks[i], accent: accent, compact: compact));
+      widgets.add(
+        _BlockCard(
+          block: blocks[i],
+          accent: accent,
+          compact: compact,
+          withZhuyin: withZhuyin,
+        ),
+      );
       if (i < blocks.length - 1) {
         widgets.add(SizedBox(height: compact ? 8 : 12));
       }
@@ -196,32 +224,34 @@ class _BlockCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _BlockCard({
     required this.block,
     required this.accent,
     required this.compact,
+    required this.withZhuyin,
   });
 
   @override
   Widget build(BuildContext context) {
     switch (block.kind) {
       case LessonBlockKind.intro:
-        return _IntroCard(text: block.text, accent: accent, compact: compact);
+        return _IntroCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.heading:
-        return _HeadingLabel(text: block.text, accent: accent);
+        return _HeadingLabel(text: block.text, accent: accent, withZhuyin: withZhuyin);
       case LessonBlockKind.paragraph:
-        return _ParagraphCard(text: block.text, accent: accent, compact: compact);
+        return _ParagraphCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.bullet:
-        return _BulletCard(block: block, accent: accent, compact: compact);
+        return _BulletCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.example:
-        return _ExampleCard(block: block, accent: accent, compact: compact);
+        return _ExampleCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.step:
-        return _StepCard(block: block, accent: accent, compact: compact);
+        return _StepCard(block: block, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.tip:
-        return _TipCard(text: block.text, accent: accent, compact: compact);
+        return _TipCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.compare:
-        return _CompareCard(text: block.text, accent: accent, compact: compact);
+        return _CompareCard(text: block.text, accent: accent, compact: compact, withZhuyin: withZhuyin);
       case LessonBlockKind.phonics:
         return _PhonicsGridCard(blocks: [block], accent: accent, compact: compact);
       case LessonBlockKind.figure:
@@ -240,11 +270,13 @@ class _IntroCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _IntroCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -264,8 +296,9 @@ class _IntroCard extends StatelessWidget {
           Icon(Icons.auto_stories_rounded, color: accent, size: compact ? 24 : 28),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 15 : 17,
                 height: 1.55,
@@ -282,8 +315,13 @@ class _IntroCard extends StatelessWidget {
 class _HeadingLabel extends StatelessWidget {
   final String text;
   final Color accent;
+  final bool withZhuyin;
 
-  const _HeadingLabel({required this.text, required this.accent});
+  const _HeadingLabel({
+    required this.text,
+    required this.accent,
+    this.withZhuyin = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -300,12 +338,15 @@ class _HeadingLabel extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w900,
-              color: accent,
+          Flexible(
+            child: _lessonBodyText(
+              text,
+              withZhuyin: withZhuyin,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w900,
+                color: accent,
+              ),
             ),
           ),
         ],
@@ -318,11 +359,13 @@ class _ParagraphCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _ParagraphCard({
     required this.text,
     required this.accent,
     this.compact = false,
+    this.withZhuyin = false,
   });
 
   @override
@@ -335,8 +378,9 @@ class _ParagraphCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.grey.shade200),
       ),
-      child: Text(
+      child: _lessonBodyText(
         text,
+        withZhuyin: withZhuyin,
         style: TextStyle(fontSize: compact ? 14 : 16, height: 1.75),
       ),
     );
@@ -347,11 +391,13 @@ class _BulletCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _BulletCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -396,8 +442,9 @@ class _BulletCard extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                Text(
+                _lessonBodyText(
                   block.text,
+                  withZhuyin: withZhuyin,
                   style: TextStyle(
                     fontSize: compact ? 13 : 14,
                     height: 1.5,
@@ -417,11 +464,13 @@ class _ExampleCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _ExampleCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -457,8 +506,9 @@ class _ExampleCard extends StatelessWidget {
           ),
           Expanded(
             flex: 3,
-            child: Text(
+            child: _lessonBodyText(
               block.text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 fontWeight: FontWeight.w700,
@@ -476,11 +526,13 @@ class _StepCard extends StatelessWidget {
   final LessonBlock block;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _StepCard({
     required this.block,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -513,8 +565,9 @@ class _StepCard extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               block.text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 height: 1.55,
@@ -532,11 +585,13 @@ class _TipCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _TipCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -554,8 +609,9 @@ class _TipCard extends StatelessWidget {
           const Icon(Icons.lightbulb_rounded, color: Color(0xFF43A047), size: 22),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 13 : 14,
                 height: 1.5,
@@ -574,11 +630,13 @@ class _CompareCard extends StatelessWidget {
   final String text;
   final Color accent;
   final bool compact;
+  final bool withZhuyin;
 
   const _CompareCard({
     required this.text,
     required this.accent,
     required this.compact,
+    this.withZhuyin = false,
   });
 
   @override
@@ -600,8 +658,9 @@ class _CompareCard extends StatelessWidget {
           Icon(Icons.compare_arrows_rounded, color: accent, size: 28),
           const SizedBox(width: 12),
           Expanded(
-            child: Text(
+            child: _lessonBodyText(
               text,
+              withZhuyin: withZhuyin,
               style: TextStyle(
                 fontSize: compact ? 14 : 15,
                 fontWeight: FontWeight.w700,
@@ -653,43 +712,200 @@ class _PhonicsGridCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: blocks.map((b) {
-              return Container(
-                width: compact ? 72 : 80,
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: accent.withValues(alpha: 0.2)),
+          // 每列一個字／符號，全寬橫向閱讀，避免窄卡把說明直向硬切。
+          Column(
+            children: [
+              for (var i = 0; i < blocks.length; i++) ...[
+                if (i > 0) SizedBox(height: compact ? 8 : 10),
+                _PhonicsRow(
+                  block: blocks[i],
+                  accent: accent,
+                  compact: compact,
                 ),
-                child: Column(
-                  children: [
-                    Text(
-                      b.leading ?? '',
-                      style: TextStyle(
-                        fontSize: compact ? 20 : 22,
-                        fontWeight: FontWeight.w900,
-                        color: accent,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      b.text,
-                      style: TextStyle(
-                        fontSize: compact ? 16 : 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }).toList(),
+              ],
+            ],
           ),
         ],
       ),
     );
+  }
+}
+
+class _PhonicsRow extends StatelessWidget {
+  final LessonBlock block;
+  final Color accent;
+  final bool compact;
+
+  const _PhonicsRow({
+    required this.block,
+    required this.accent,
+    required this.compact,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = _PhonicsParts.parse(block);
+    final charStyle = TextStyle(
+      fontSize: compact ? 22 : 26,
+      fontWeight: FontWeight.w900,
+      height: 1.1,
+    );
+    final zhuyinStyle = TextStyle(
+      fontSize: compact ? 10 : 11,
+      fontWeight: FontWeight.w700,
+      height: 1,
+      color: Colors.grey.shade800,
+    );
+    final meaningStyle = TextStyle(
+      fontSize: compact ? 14 : 15,
+      fontWeight: FontWeight.w600,
+      height: 1.45,
+      color: Colors.grey.shade800,
+    );
+
+    // 一律橫向一列：符號／例字在左，注音直排在國字右側；禁止國字與注音上下分行。
+    final children = <Widget>[];
+
+    if (parts.symbol != null) {
+      // 復韻（ㄧㄡ、ㄨㄛ）必須單行，不可因窄寬被拆成兩列。
+      children.add(
+        ZhuyinSymbolLabel(
+          parts.symbol!,
+          maxWidth: compact ? 52 : 64,
+          style: TextStyle(
+            fontSize: compact ? 24 : 28,
+            fontWeight: FontWeight.w900,
+            color: accent,
+            height: 1,
+          ),
+        ),
+      );
+      children.add(SizedBox(width: compact ? 10 : 12));
+    }
+
+    if (parts.example != null && parts.reading != null) {
+      children.add(
+        CharWithZhuyin(
+          char: parts.example!,
+          reading: parts.reading!,
+          charStyle: parts.symbol == null
+              ? TextStyle(
+                  fontSize: compact ? 24 : 28,
+                  fontWeight: FontWeight.w900,
+                  color: accent,
+                  height: 1.1,
+                )
+              : charStyle,
+          zhuyinStyle: zhuyinStyle,
+        ),
+      );
+    } else if (parts.example != null) {
+      children.add(Text(parts.example!, softWrap: false, style: charStyle));
+    } else if (parts.reading != null) {
+      children.add(VerticalZhuyin(parts.reading!, style: zhuyinStyle));
+    }
+
+    if (parts.meaning != null) {
+      children.add(SizedBox(width: compact ? 10 : 12));
+      children.add(
+        Expanded(
+          child: Text(
+            parts.meaning!,
+            softWrap: true,
+            style: meaningStyle,
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? 10 : 12,
+        horizontal: compact ? 10 : 14,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: children,
+      ),
+    );
+  }
+}
+
+/// 解析注音列：支援「ㄅ + 爸\\nㄅㄚˋ」、生字「這 + ㄓㄜˋ\\n說明」、單行「爸 ㄅㄚˋ」。
+class _PhonicsParts {
+  final String? symbol;
+  final String? example;
+  final String? reading;
+  final String? meaning;
+
+  const _PhonicsParts({
+    this.symbol,
+    this.example,
+    this.reading,
+    this.meaning,
+  });
+
+  static _PhonicsParts parse(LessonBlock block) {
+    final leading = (block.leading ?? '').trim();
+    final rawLines = block.text
+        .split(RegExp(r'[\r\n]+'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+
+    // 單行「爸 ㄅㄚˋ」或「爸　ㄅㄚˋ」→ 拆成例字＋注音
+    var lines = rawLines;
+    if (lines.length == 1) {
+      final m = RegExp(
+        r'^(\S+)\s+([ㄅ-ㄩ˙ˊˇˋ]+)$',
+      ).firstMatch(lines.first);
+      if (m != null) {
+        lines = [m.group(1)!, m.group(2)!];
+      }
+    }
+
+    if (looksLikeZhuyin(leading) && lines.isNotEmpty) {
+      // 首冊：leading=注音符號，text=例字 + 注音 + 可選說明
+      final example = lines.first;
+      String? reading;
+      String? meaning;
+      if (lines.length > 1 && looksLikeZhuyin(lines[1])) {
+        reading = lines[1];
+        if (lines.length > 2) meaning = lines.sublist(2).join(' ');
+      } else if (lines.length > 1) {
+        meaning = lines.sublist(1).join(' ');
+      }
+      return _PhonicsParts(
+        symbol: leading,
+        example: example,
+        reading: reading,
+        meaning: meaning,
+      );
+    }
+
+    if (leading.isNotEmpty && lines.isNotEmpty && looksLikeZhuyin(lines.first)) {
+      // 生字課：leading=國字，text=注音 + 說明
+      return _PhonicsParts(
+        example: leading,
+        reading: lines.first,
+        meaning: lines.length > 1 ? lines.sublist(1).join(' ') : null,
+      );
+    }
+
+    if (leading.isNotEmpty) {
+      return _PhonicsParts(
+        symbol: looksLikeZhuyin(leading) ? leading : null,
+        example: looksLikeZhuyin(leading) ? null : leading,
+        meaning: lines.isNotEmpty ? lines.join(' ') : block.text,
+      );
+    }
+
+    return _PhonicsParts(meaning: block.text);
   }
 }

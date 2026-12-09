@@ -3,8 +3,12 @@ import 'package:kid_learn/curriculum/catalog.dart';
 import 'package:kid_learn/curriculum/chinese/primer/hanlin_primer.dart';
 import 'package:kid_learn/curriculum/chinese/primer/kangxuan_primer.dart';
 import 'package:kid_learn/curriculum/chinese/primer/nani_primer.dart';
+import 'package:kid_learn/curriculum/chinese/primer/primer_builder.dart';
 import 'package:kid_learn/curriculum/handwriting/lesson_writing.dart';
+import 'package:kid_learn/curriculum/handwriting/stroke_templates.dart';
 import 'package:kid_learn/models/lesson.dart';
+import 'package:kid_learn/models/lesson_block.dart';
+
 
 void main() {
   test('國語首冊三版本課次、練習與測驗都齊', () {
@@ -69,7 +73,18 @@ void main() {
       final prompts = lesson.questions.map((q) => q.prompt).toList();
       expect(prompts.toSet().length, prompts.length, reason: lesson.id);
       expect(lesson.objectives, isNotEmpty);
-      expect(lesson.content.contains('本課符號'), isTrue, reason: lesson.id);
+      if (isPrimerReviewLesson(lesson)) {
+        expect(lesson.content.contains('複習符號'), isTrue, reason: lesson.id);
+        expect(lesson.content.contains('本課符號'), isFalse, reason: lesson.id);
+        expect(lesson.content.contains('生字：'), isFalse, reason: lesson.id);
+        expect(
+          lesson.teachingBlocks.any((b) => b.text.startsWith('匯總練習')),
+          isTrue,
+          reason: lesson.id,
+        );
+      } else {
+        expect(lesson.content.contains('本課符號'), isTrue, reason: lesson.id);
+      }
       for (final q in lesson.questions) {
         expect(q.options.length, 4, reason: '${lesson.id} ${q.id}');
         expect(q.options.toSet().length, 4, reason: q.prompt);
@@ -77,11 +92,58 @@ void main() {
         expect(q.explanation, isNotNull);
       }
       for (final glyph in lesson.writingPractice) {
-        expect(glyph.char.runes.length, 1, reason: lesson.id);
+        expect(
+          RegExp(r'^[ㄅ-ㄩ]+$').hasMatch(glyph.char),
+          isTrue,
+          reason: '${lesson.id} ${glyph.char}',
+        );
         expect(glyph.strokes, greaterThan(0));
         expect(glyph.zhuyin, isNotEmpty);
+        expect(glyph.meaning, contains('例字'));
       }
     }
+
+    expect(
+      kKangxuanPrimerLessons.first.writingPractice.map((g) => g.char).toList(),
+      ['ㄅ', 'ㄆ', 'ㄇ', 'ㄉ', 'ㄧ', 'ㄠ'],
+    );
+
+    final seeSaw = kKangxuanPrimerLessons.firstWhere((l) => l.title == '翹翹板');
+    expect(seeSaw.summary, contains('ㄧㄚ、ㄧㄡ、ㄧㄤ'));
+    expect(seeSaw.summary, isNot(contains(RegExp(r'ㄧ\s+ㄚ'))));
+    expect(
+      seeSaw.summary,
+      startsWith('認識 ㄋ、ㄍ、ㄞ、ㄥ、ㄧㄚ、ㄧㄡ、ㄧㄤ'),
+    );
+
+    final review1 = kKangxuanPrimerLessons.firstWhere((l) => l.title == '複習一');
+    expect(isPrimerReviewLesson(review1), isTrue);
+    expect(
+      review1.teachingBlocks.any((b) => b.text.startsWith('生字')),
+      isFalse,
+      reason: '複習一不應有獨立生字區塊',
+    );
+    expect(
+      review1.teachingBlocks
+          .where((b) => b.kind == LessonBlockKind.phonics)
+          .map((b) => b.leading)
+          .toList(),
+      containsAll(['ㄅ', 'ㄆ', 'ㄇ', 'ㄉ', 'ㄧ', 'ㄠ', 'ㄓ', 'ㄗ', 'ㄢ', 'ㄤ']),
+    );
+    // 手寫＝前三課符號匯總，不是新的本課生字
+    final prevSymbols = <String>{
+      for (final lesson in kKangxuanPrimerLessons.take(3))
+        for (final block in lesson.teachingBlocks)
+          if (block.kind == LessonBlockKind.phonics && block.leading != null)
+            block.leading!,
+    };
+    expect(
+      review1.writingPractice.map((g) => g.char).toSet(),
+      prevSymbols,
+    );
+    final reviewSet = writingSetFor(review1)!;
+    expect(reviewSet.description, contains('複習符號'));
+    expect(reviewSet.description, isNot(contains('個生字')));
 
     final g1s1 = kLessons.where(
       (l) => l.subjectId == 'chinese' && l.grade == 1 && l.semester == Semester.first,
@@ -109,22 +171,18 @@ void main() {
     }
   });
 
-  test('生字筆畫符合教育部筆畫，並能轉成手寫字庫', () {
+  test('首冊生字是注音符號，筆畫符合教育部注音手冊，並能轉成手寫字庫', () {
     const moe = {
-      '一': 1, '七': 2, '人': 2, '八': 2, '下': 3, '大': 3, '子': 3, '小': 3,
-      '也': 3, '三': 3, '中': 4, '天': 4, '木': 4, '日': 4, '月': 4, '王': 4,
-      '文': 4, '五': 4, '公': 4, '四': 5, '去': 5, '可': 5, '用': 5, '衣': 6,
-      '安': 6, '早': 6, '有': 6, '羊': 6, '吃': 6, '在': 6, '收': 6, '好': 6,
-      '字': 6, '我': 7, '你': 7, '快': 7, '爸': 8, '來': 8, '兒': 8, '玩': 8,
-      '拉': 8, '阿': 8, '怕': 8, '青': 8, '河': 8, '兔': 8, '飛': 9, '咪': 9,
-      '是': 9, '很': 9, '音': 9, '英': 9, '為': 9, '風': 9, '唷': 10, '草': 10,
-      '高': 10, '旁': 10, '家': 10, '笑': 10, '隻': 10, '翁': 10, '恩': 10,
-      '紙': 10, '個': 10, '狸': 10, '崖': 11, '排': 11, '晚': 11, '魚': 11,
-      '菜': 12, '跑': 12, '畫': 12, '登': 12, '雲': 12, '陽': 12, '喔': 12,
-      '黑': 12, '媽': 13, '會': 13, '搖': 13, '園': 13, '圓': 13, '摸': 14,
-      '誒': 14, '滴': 14, '踏': 15, '糖': 16, '貓': 16, '鴨': 16, '機': 16,
-      '顆': 17, '聲': 17, '鵝': 18, '聽': 22,
+      'ㄅ': 1, 'ㄆ': 2, 'ㄇ': 2, 'ㄈ': 2, 'ㄉ': 2, 'ㄊ': 3, 'ㄋ': 1, 'ㄌ': 2,
+      'ㄍ': 2, 'ㄎ': 2, 'ㄏ': 2, 'ㄐ': 2, 'ㄑ': 1, 'ㄒ': 2, 'ㄓ': 4, 'ㄔ': 3,
+      'ㄕ': 3, 'ㄖ': 4, 'ㄗ': 2, 'ㄘ': 2, 'ㄙ': 2, 'ㄚ': 3, 'ㄛ': 2, 'ㄜ': 2,
+      'ㄝ': 3, 'ㄞ': 3, 'ㄟ': 1, 'ㄠ': 3, 'ㄡ': 2, 'ㄢ': 2, 'ㄣ': 1, 'ㄤ': 3,
+      'ㄥ': 1, 'ㄦ': 2, 'ㄧ': 1, 'ㄨ': 2, 'ㄩ': 2,
     };
+
+    int strokesOf(String symbol) => symbol.runes
+        .map((r) => moe[String.fromCharCode(r)]!)
+        .fold(0, (a, b) => a + b);
 
     final primer = [
       ...kKangxuanPrimerLessons,
@@ -134,10 +192,21 @@ void main() {
     for (final lesson in primer) {
       final chars = lesson.writingPractice.map((g) => g.char).toList();
       expect(chars.toSet().length, chars.length, reason: lesson.id);
-      expect(lesson.content.contains('生字：${chars.join('、')}'), isTrue);
+      if (isPrimerReviewLesson(lesson)) {
+        expect(lesson.content.contains('生字：'), isFalse, reason: lesson.id);
+      } else {
+        expect(lesson.content.contains('生字：${chars.join('、')}'), isTrue);
+        expect(
+          lesson.content,
+          isNot(contains(RegExp(r'生字：[爸跑咪大衣貓]'))),
+          reason: lesson.id,
+        );
+      }
       for (final glyph in lesson.writingPractice) {
-        expect(moe[glyph.char], glyph.strokes, reason: glyph.char);
+        expect(glyph.strokes, strokesOf(glyph.char), reason: glyph.char);
         expect(glyph.zhuyin, isNot(contains(' ')));
+        expect(RegExp(r'[\u4e00-\u9fff]').hasMatch(glyph.zhuyin), isTrue,
+            reason: '${glyph.char} 應附例字');
       }
       final set = writingSetFor(lesson);
       expect(set, isNotNull);
@@ -156,6 +225,13 @@ void main() {
     );
     expect(grade1.length, withWriting.length);
     expect(grade1.first.name, '康康・貓咪');
+    expect(grade1.first.characters.first.char, 'ㄅ');
+    for (final symbol in const [
+      'ㄅ', 'ㄆ', 'ㄇ', 'ㄉ', 'ㄧ', 'ㄠ', 'ㄈ', 'ㄏ', 'ㄓ', 'ㄔ', 'ㄨ', 'ㄚ', 'ㄜ',
+    ]) {
+      expect(hasTemplate(symbol), isTrue, reason: symbol);
+      expect(templateFor(symbol)!.strokeCount, moe[symbol]);
+    }
     final grade2 = writingSetsFor(kLessons.where((l) => l.grade == 2));
     expect(grade2, hasLength(72));
     expect(grade2.every((set) => set.characters.length >= 8), isTrue);

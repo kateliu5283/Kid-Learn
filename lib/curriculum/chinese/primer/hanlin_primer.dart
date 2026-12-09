@@ -306,6 +306,7 @@ final List<Lesson> kHanlinPrimerLessons = [
     publisher: TextbookPublisher.hanlin,
     unit: 5,
     title: '統整活動一',
+    isReview: true,
     summary: '複習前四課符號，分辨 ㄓ／ㄗ、ㄕ／ㄙ',
     passage:
         '前四課的符號放在一起練。聲母要看舌頭：ㄓ、ㄕ 翹起來，ㄗ、ㄙ 放平。韻母要看嘴巴：ㄚ 開、ㄛ 圓、ㄢ 收、ㄤ 更後。再把一、二、三聲各念一個例字。統整不是比速度，而是把會混的音分開放。',
@@ -758,6 +759,7 @@ final List<Lesson> kHanlinPrimerLessons = [
     publisher: TextbookPublisher.hanlin,
     unit: 11,
     title: '統整活動二',
+    isReview: true,
     summary: '總複習首冊拼音，補認聲母 ㄅ',
     passage:
         '九課的符號差不多都登場了。最後把整冊放在一起讀：打招呼、整理、數數、找東西、下雨、學校、值日、運動會、做卡片。另外補一個很常見、各課練習裡一定會遇到的聲母 ㄅ，例如爸、不、八。看到詞就拼，拼完用完整的句子說一次。',

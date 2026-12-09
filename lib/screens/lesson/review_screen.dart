@@ -16,6 +16,7 @@ import '../../widgets/lesson_teaching_view.dart';
 import '../../services/lesson_teaching.dart';
 import '../../services/read_aloud.dart';
 import '../../widgets/vocab_tile.dart';
+import '../../widgets/zhuyin_text.dart';
 
 /// 複習畫面：摘要重點 + 綜合題（該課題目 + 延伸題庫），幫助鞏固記憶。
 /// 若 lesson 為 null，表示「每日複習」：從學過的課程混合出題。
@@ -375,10 +376,28 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
+  bool get _needsZhuyin {
+    if (widget.lesson != null) return lessonNeedsZhuyin(widget.lesson!);
+    final grade =
+        widget.grade ?? context.read<ProgressProvider>().profile.grade;
+    return grade == 1;
+  }
+
+  Widget _zhuyinOrText(
+    String text, {
+    required TextStyle style,
+  }) {
+    if (_needsZhuyin) {
+      return ZhuyinText(text, style: style);
+    }
+    return Text(text, style: style);
+  }
+
   Widget _buildQuiz(Color color) {
     final q = _questions[_currentIdx];
     final progress = (_currentIdx + 1) / _questions.length;
     final script = listeningScript(q.prompt, q.options);
+    final withZhuyin = _needsZhuyin;
 
     return Scaffold(
       appBar: AppBar(
@@ -400,7 +419,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 140),
+                    constraints: BoxConstraints(
+                      maxHeight: withZhuyin ? 180 : 140,
+                    ),
                     child: SingleChildScrollView(
                       child: Container(
                         padding: const EdgeInsets.all(16),
@@ -430,7 +451,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             ),
                             const SizedBox(width: 10),
                             Expanded(
-                              child: Text(
+                              child: _zhuyinOrText(
                                 q.prompt,
                                 style: const TextStyle(
                                   fontSize: 18,
@@ -530,12 +551,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
-                                      child: Text(
+                                      child: _zhuyinOrText(
                                         q.options[i],
-                                        style: const TextStyle(
-                                          fontSize: 20,
+                                        style: TextStyle(
+                                          fontSize: withZhuyin ? 18 : 20,
                                           fontWeight: FontWeight.w700,
-                                          height: 1.3,
+                                          height: withZhuyin ? 1.15 : 1.3,
                                         ),
                                       ),
                                     ),
@@ -573,9 +594,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                   color: Colors.amber, size: 20),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
+                                child: _zhuyinOrText(
                                   q.explanation!,
-                                  style: const TextStyle(height: 1.4),
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ],

@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../curriculum/curriculum.dart';
 import '../models/lesson.dart';
+import '../models/question.dart';
 import '../providers/progress_provider.dart';
 import '../services/learning_record_sync.dart';
 import '../services/learning_records_api.dart'
@@ -10,11 +13,15 @@ import '../services/learning_records_api.dart'
 import '../services/read_aloud.dart';
 import '../theme/app_theme.dart';
 import '../widgets/kid_button.dart';
+import '../widgets/zhuyin_text.dart';
 
 class QuizScreen extends StatefulWidget {
   final Lesson lesson;
 
-  const QuizScreen({super.key, required this.lesson});
+  /// 測試用：固定亂數種子，讓抽題可重現。
+  final Random? random;
+
+  const QuizScreen({super.key, required this.lesson, this.random});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -29,14 +36,23 @@ class _QuizScreenState extends State<QuizScreen> {
   late ConfettiController _confetti;
   final List<int> _selectedIndexes = [];
   final ReadAloud _speech = ReadAloud();
+  late List<Question> _questions;
 
   @override
   void initState() {
     super.initState();
+    _questions = _drawSession();
     _confetti = ConfettiController(duration: const Duration(seconds: 2));
     _speech.onChange = () {
       if (mounted) setState(() {});
     };
+  }
+
+  List<Question> _drawSession() {
+    return sampleLessonQuizQuestions(
+      widget.lesson.questions,
+      random: widget.random,
+    );
   }
 
   @override
@@ -54,8 +70,8 @@ class _QuizScreenState extends State<QuizScreen> {
       return _buildResultScreen(context, subject.color);
     }
 
-    final question = widget.lesson.questions[_index];
-    final total = widget.lesson.questions.length;
+    final question = _questions[_index];
+    final total = _questions.length;
     final answered = _revealed;
     final script = listeningScript(question.prompt, question.options);
 
@@ -79,7 +95,9 @@ class _QuizScreenState extends State<QuizScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ConstrainedBox(
-                    constraints: const BoxConstraints(maxHeight: 140),
+                    constraints: BoxConstraints(
+                      maxHeight: lessonNeedsZhuyin(widget.lesson) ? 180 : 140,
+                    ),
                     child: SingleChildScrollView(
                       child: Card(
                         child: Padding(
@@ -96,14 +114,23 @@ class _QuizScreenState extends State<QuizScreen> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Text(
-                                question.prompt,
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.35,
-                                ),
-                              ),
+                              lessonNeedsZhuyin(widget.lesson)
+                                  ? ZhuyinText(
+                                      question.prompt,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.35,
+                                      ),
+                                    )
+                                  : Text(
+                                      question.prompt,
+                                      style: const TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        height: 1.35,
+                                      ),
+                                    ),
                             ],
                           ),
                         ),
@@ -167,6 +194,7 @@ class _QuizScreenState extends State<QuizScreen> {
                               bottom: i == question.options.length - 1 ? 0 : 10,
                             ),
                             child: InkWell(
+                              key: ValueKey('quiz-option-$i'),
                               borderRadius: BorderRadius.circular(20),
                               onTap: answered
                                   ? null
@@ -202,15 +230,25 @@ class _QuizScreenState extends State<QuizScreen> {
                                     ),
                                     const SizedBox(width: 14),
                                     Expanded(
-                                      child: Text(
-                                        question.options[i],
-                                        style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700,
-                                          height: 1.3,
-                                          color: textColor,
-                                        ),
-                                      ),
+                                      child: lessonNeedsZhuyin(widget.lesson)
+                                          ? ZhuyinText(
+                                              question.options[i],
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.15,
+                                                color: textColor,
+                                              ),
+                                            )
+                                          : Text(
+                                              question.options[i],
+                                              style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.3,
+                                                color: textColor,
+                                              ),
+                                            ),
                                     ),
                                     if (answered && isCorrect)
                                       const Icon(Icons.check_circle,
@@ -246,13 +284,21 @@ class _QuizScreenState extends State<QuizScreen> {
                                   color: Colors.amber, size: 22),
                               const SizedBox(width: 8),
                               Expanded(
-                                child: Text(
-                                  question.explanation!,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    height: 1.4,
-                                  ),
-                                ),
+                                child: lessonNeedsZhuyin(widget.lesson)
+                                    ? ZhuyinText(
+                                        question.explanation!,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      )
+                                    : Text(
+                                        question.explanation!,
+                                        style: const TextStyle(
+                                          fontSize: 14,
+                                          height: 1.4,
+                                        ),
+                                      ),
                               ),
                             ],
                           ),
@@ -303,18 +349,18 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _finish() async {
+    final total = _questions.length;
     await context.read<ProgressProvider>().setLessonResult(
           lessonId: widget.lesson.id,
           score: _score,
-          total: widget.lesson.questions.length,
+          total: total,
         );
     if (!mounted) return;
-    final total = widget.lesson.questions.length;
     final answers = <LearningAnswer>[];
-    for (var i = 0; i < widget.lesson.questions.length; i++) {
+    for (var i = 0; i < _questions.length; i++) {
       if (i >= _selectedIndexes.length) break;
       answers.add(LearningAnswer(
-        questionCode: widget.lesson.questions[i].id,
+        questionCode: _questions[i].id,
         selectedIndex: _selectedIndexes[i],
       ));
     }
@@ -333,7 +379,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildResultScreen(BuildContext context, Color color) {
-    final total = widget.lesson.questions.length;
+    final total = _questions.length;
     final ratio = total == 0 ? 0 : _score / total;
     final stars = ratio >= 0.9
         ? 3
@@ -410,11 +456,13 @@ class _QuizScreenState extends State<QuizScreen> {
                           child: OutlinedButton(
                             onPressed: () {
                               setState(() {
+                                _questions = _drawSession();
                                 _index = 0;
                                 _score = 0;
                                 _selected = null;
                                 _revealed = false;
                                 _showResult = false;
+                                _selectedIndexes.clear();
                               });
                             },
                             style: OutlinedButton.styleFrom(

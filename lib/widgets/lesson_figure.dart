@@ -80,6 +80,8 @@ Widget _scene(String kind, String? detail) {
       return const _Share();
     case 'count':
       return const _Dots(count: 8, color: Color(0xFFFF8A65));
+    case 'countTen':
+      return const _CountTen();
     case 'place':
       return const _Place();
     case 'decimal':
@@ -102,12 +104,24 @@ Widget _scene(String kind, String? detail) {
           _Clock(hour: 4, minute: 30, label: '4:30'),
         ],
       );
+    case 'clockHour':
+      return const Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          _Clock(hour: 3, minute: 0, label: '3 點'),
+          _Clock(hour: 8, minute: 0, label: '8 點'),
+        ],
+      );
     case 'calendar':
       return const _Calendar();
     case 'coins':
       return const _Coins();
     case 'ruler':
       return const _Ruler();
+    case 'compareLength':
+      return const _CompareLength();
+    case 'informalLength':
+      return const _InformalLength();
     case 'balance':
       return const _Balance();
     case 'cups':
@@ -261,6 +275,74 @@ class _Dots extends StatelessWidget {
                 : null,
           ),
       ],
+    );
+  }
+}
+
+
+/// 1～10 點數／湊十：上方編號 1–10，下方示意 4＋6＝10。
+class _CountTen extends StatelessWidget {
+  const _CountTen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            for (var n = 1; n <= 10; n++) _NumberDot(n),
+          ],
+        ),
+        const SizedBox(height: 12),
+        const Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Dots(count: 4, color: Color(0xFFFF8A65)),
+            SizedBox(width: 8),
+            Text(
+              '+',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            ),
+            SizedBox(width: 8),
+            _Dots(count: 6, color: Color(0xFF42A5F5)),
+            SizedBox(width: 8),
+            Text(
+              '= 10',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NumberDot extends StatelessWidget {
+  final int number;
+
+  const _NumberDot(this.number);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: Color(0xFFFF8A65),
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 }
@@ -706,6 +788,104 @@ class _Ruler extends StatelessWidget {
           ],
         ),
         const _Caption('塗色到 6'),
+      ],
+    );
+  }
+}
+
+class _CompareLength extends StatelessWidget {
+  const _CompareLength();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Caption('左端靠齊'),
+        SizedBox(height: 8),
+        _LengthBar(label: '比較長', flex: 8, color: Color(0xFFFF8A65)),
+        SizedBox(height: 8),
+        _LengthBar(label: '比較短', flex: 5, color: Color(0xFF90CAF9)),
+      ],
+    );
+  }
+}
+
+class _LengthBar extends StatelessWidget {
+  final String label;
+  final int flex;
+  final Color color;
+
+  const _LengthBar({
+    required this.label,
+    required this.flex,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 6,
+          height: 28,
+          color: const Color(0xFF5D4037),
+        ),
+        Expanded(
+          flex: flex,
+          child: Container(
+            height: 28,
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: const BorderRadius.horizontal(right: Radius.circular(8)),
+            ),
+            child: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
+          ),
+        ),
+        Expanded(flex: 10 - flex, child: const SizedBox.shrink()),
+      ],
+    );
+  }
+}
+
+class _InformalLength extends StatelessWidget {
+  const _InformalLength();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          height: 18,
+          decoration: BoxDecoration(
+            color: const Color(0xFF8D6E63),
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            for (var i = 0; i < 4; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Container(
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFCC80),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFEF6C00), width: 2),
+                  ),
+                  child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w900)),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 6),
+        const _Caption('4 個積木長'),
       ],
     );
   }

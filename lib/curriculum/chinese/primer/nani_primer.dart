@@ -232,6 +232,7 @@ final List<Lesson> kNaniPrimerLessons = [
     publisher: TextbookPublisher.nani,
     unit: 4,
     title: '統整活動一',
+    isReview: true,
     summary: '整理前三課，認識介音 ㄧㄨㄩ 的位置',
     passage:
         '前三課出現了 ㄧ、ㄨ、ㄩ。它們可以自己當韻母，也可以站在別的韻母前面，這時叫做介音。寫注音時，介音放在聲母後面、主要韻母前面。再把形近、音近的放在一起：ㄢ 和 ㄨㄢ、ㄝ 和 ㄧㄝ。四聲現在都練過了，抽幾張卡混合讀。',
@@ -538,6 +539,7 @@ final List<Lesson> kNaniPrimerLessons = [
     publisher: TextbookPublisher.nani,
     unit: 8,
     title: '統整活動二',
+    isReview: true,
     summary: '複習第四到第六課，比對容易混的聲母',
     passage:
         '紙飛機、好漂亮、剪刀石頭布，三課加進來的音很多。現在專門比對：ㄈ／ㄏ、ㄋ／ㄌ、ㄓ／ㄗ、ㄔ／ㄘ、ㄜ／ㄛ／ㄨㄛ。每個音配一個詞，不要只記符號形狀。再把遊戲規則和自己的優點各說一句。',
@@ -840,6 +842,7 @@ final List<Lesson> kNaniPrimerLessons = [
     publisher: TextbookPublisher.nani,
     unit: 12,
     title: '統整活動三',
+    isReview: true,
     summary: '首冊總複習：聲調、介音和三個故事',
     passage:
         '九課走完，把符號當成工具來用。看到詞就拆聲母、介音、韻母和聲調。再回憶三個故事的重點：試著動一動就開始學習、該休息時說晚安、不同的本領可以合在一起。總複習的測驗混著出，答錯就回到那一課的符號卡。',
