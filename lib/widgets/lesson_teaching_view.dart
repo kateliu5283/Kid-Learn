@@ -653,40 +653,102 @@ class _PhonicsGridCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: blocks.map((b) {
-              return Container(
-                width: compact ? 72 : 80,
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: accent.withValues(alpha: 0.2)),
+          // 每列一個字／符號，全寬橫向閱讀，避免窄卡把說明直向硬切。
+          Column(
+            children: [
+              for (var i = 0; i < blocks.length; i++) ...[
+                if (i > 0) SizedBox(height: compact ? 8 : 10),
+                _PhonicsRow(
+                  block: blocks[i],
+                  accent: accent,
+                  compact: compact,
                 ),
-                child: Column(
-                  children: [
-                    Text(
-                      b.leading ?? '',
-                      style: TextStyle(
-                        fontSize: compact ? 20 : 22,
-                        fontWeight: FontWeight.w900,
-                        color: accent,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      b.text,
-                      style: TextStyle(
-                        fontSize: compact ? 16 : 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhonicsRow extends StatelessWidget {
+  final LessonBlock block;
+  final Color accent;
+  final bool compact;
+
+  const _PhonicsRow({
+    required this.block,
+    required this.accent,
+    required this.compact,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final lines = block.text
+        .split('\n')
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty)
+        .toList();
+    final primary = lines.isNotEmpty ? lines.first : block.text;
+    final secondary = lines.length > 1 ? lines.sublist(1).join(' ') : null;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        vertical: compact ? 10 : 12,
+        horizontal: compact ? 10 : 14,
+      ),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: compact ? 36 : 44,
+            child: Text(
+              block.leading ?? '',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: compact ? 24 : 28,
+                fontWeight: FontWeight.w900,
+                color: accent,
+                height: 1.1,
+              ),
+            ),
+          ),
+          SizedBox(width: compact ? 10 : 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  primary,
+                  softWrap: true,
+                  style: TextStyle(
+                    fontSize: compact ? 16 : 18,
+                    fontWeight: FontWeight.w800,
+                    height: 1.35,
+                  ),
                 ),
-              );
-            }).toList(),
+                if (secondary != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    secondary,
+                    softWrap: true,
+                    style: TextStyle(
+                      fontSize: compact ? 14 : 15,
+                      fontWeight: FontWeight.w600,
+                      height: 1.45,
+                      color: Colors.grey.shade800,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ],
       ),
