@@ -49,6 +49,13 @@ LessonBlock _pic(String id, String title, String text, {String? trailing}) {
 
 bool _has(String title, List<String> keys) => keys.any(title.contains);
 
+/// 「數到 10」「10 以內的數」；不含 100、1000 等更大範圍。
+bool _countsToTen(String title) {
+  if (title.contains('10 以內')) return true;
+  final match = RegExp(r'數到\s*(\d+)').firstMatch(title);
+  return match != null && match.group(1) == '10';
+}
+
 List<LessonBlock> _math(String title, String text) {
   final fractions = fractionPictureBlocks(title, text);
   if (fractions.isNotEmpty) return fractions;
@@ -252,9 +259,19 @@ List<LessonBlock> _math(String title, String text) {
       _pic('sub', '拿掉', '8 個劃掉 3 個，剩下 5 個。'),
     ];
   }
+  // 第一課「數到 10／10 以內」只練點數與湊十，不教十位個位或進位。
+  if (_countsToTen(title)) {
+    return [
+      _pic(
+        'countTen',
+        '數到 10',
+        '一個一個點，從 1 數到 10。也可以 4 和 6 合起來湊成 10；這一課先停在 10。',
+      ),
+    ];
+  }
   if (title.contains('數到') || title.contains('以內的數')) {
     return [
-      _pic('place', '十和一', '2 個十和 3 個一合起來是 23。滿十就往左邊進一。'),
+      _pic('place', '十和一', '2 個十和 3 個一合起來是 23。左邊是十，右邊是一。'),
     ];
   }
   if (title.contains('順序') || title.contains('多少')) {

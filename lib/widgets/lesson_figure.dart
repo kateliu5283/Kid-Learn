@@ -80,6 +80,8 @@ Widget _scene(String kind, String? detail) {
       return const _Share();
     case 'count':
       return const _Dots(count: 8, color: Color(0xFFFF8A65));
+    case 'countTen':
+      return const _CountTen();
     case 'place':
       return const _Place();
     case 'decimal':
@@ -261,6 +263,74 @@ class _Dots extends StatelessWidget {
                 : null,
           ),
       ],
+    );
+  }
+}
+
+
+/// 1～10 點數／湊十：上方編號 1–10，下方示意 4＋6＝10。
+class _CountTen extends StatelessWidget {
+  const _CountTen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Column(
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: [
+            for (var n = 1; n <= 10; n++) _NumberDot(n),
+          ],
+        ),
+        SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _Dots(count: 4, color: Color(0xFFFF8A65)),
+            SizedBox(width: 8),
+            Text(
+              '+',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+            ),
+            SizedBox(width: 8),
+            _Dots(count: 6, color: Color(0xFF42A5F5)),
+            SizedBox(width: 8),
+            Text(
+              '= 10',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _NumberDot extends StatelessWidget {
+  final int number;
+
+  const _NumberDot(this.number);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        color: Color(0xFFFF8A65),
+        shape: BoxShape.circle,
+      ),
+      child: Text(
+        '$number',
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w900,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 }

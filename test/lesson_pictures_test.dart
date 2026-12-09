@@ -54,6 +54,10 @@ void main() {
     expect(scene('math', '幾時幾分'), 'clock');
     expect(scene('math', '公里'), 'road');
     expect(scene('math', '2、5、4、8 的乘法'), 'mul');
+    expect(scene('math', '數到 10'), 'countTen');
+    expect(scene('math', '10 以內的數'), 'countTen');
+    expect(scene('math', '數到 30'), 'place');
+    expect(scene('math', '100 以內的數'), 'place');
     expect(scene('science', '好玩的磁鐵'), 'magnet');
     expect(scene('science', '能源與永續'), 'earth');
     expect(scene('science', '水生生物與環境'), 'chain');
@@ -61,6 +65,19 @@ void main() {
     expect(scene('social', '臺灣的位置'), 'compass');
     expect(scene('english', 'What Time Is It?'), 'clock');
     expect(scene('english', 'I Like Apples'), 'food');
+  });
+
+  test('數到 10 不出現進位或十位個位文案', () {
+    for (final title in ['數到 10', '10 以內的數']) {
+      final pictures = lessonPictureBlocks(subjectId: 'math', title: title);
+      expect(pictures, isNotEmpty, reason: title);
+      final picture = pictures.first;
+      expect(picture.leading, 'countTen', reason: title);
+      expect(picture.title, '數到 10', reason: title);
+      expect(picture.text, isNot(contains('進一')), reason: title);
+      expect(picture.text, isNot(contains('個十')), reason: title);
+      expect(picture.text, contains('數到 10'), reason: title);
+    }
   });
 
   testWidgets('乘法、磁鐵、家庭、英文時間的課文第一頁是圖', (tester) async {
