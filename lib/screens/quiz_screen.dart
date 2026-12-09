@@ -1,9 +1,11 @@
+import 'dart:math';
+
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../curriculum/curriculum.dart';
 import '../models/lesson.dart';
-
+import '../models/question.dart';
 import '../providers/progress_provider.dart';
 import '../services/learning_record_sync.dart';
 import '../services/learning_records_api.dart'
@@ -16,7 +18,10 @@ import '../widgets/zhuyin_text.dart';
 class QuizScreen extends StatefulWidget {
   final Lesson lesson;
 
-  const QuizScreen({super.key, required this.lesson});
+  /// 測試用：固定亂數種子，讓抽題可重現。
+  final Random? random;
+
+  const QuizScreen({super.key, required this.lesson, this.random});
 
   @override
   State<QuizScreen> createState() => _QuizScreenState();
@@ -31,14 +36,23 @@ class _QuizScreenState extends State<QuizScreen> {
   late ConfettiController _confetti;
   final List<int> _selectedIndexes = [];
   final ReadAloud _speech = ReadAloud();
+  late List<Question> _questions;
 
   @override
   void initState() {
     super.initState();
+    _questions = _drawSession();
     _confetti = ConfettiController(duration: const Duration(seconds: 2));
     _speech.onChange = () {
       if (mounted) setState(() {});
     };
+  }
+
+  List<Question> _drawSession() {
+    return sampleLessonQuizQuestions(
+      widget.lesson.questions,
+      random: widget.random,
+    );
   }
 
   @override
@@ -56,8 +70,8 @@ class _QuizScreenState extends State<QuizScreen> {
       return _buildResultScreen(context, subject.color);
     }
 
-    final question = widget.lesson.questions[_index];
-    final total = widget.lesson.questions.length;
+    final question = _questions[_index];
+    final total = _questions.length;
     final answered = _revealed;
     final script = listeningScript(question.prompt, question.options);
 
@@ -335,7 +349,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   void _finish() async {
-    final total = widget.lesson.questions.length;
+    final total = _questions.length;
     await context.read<ProgressProvider>().setLessonResult(
           lessonId: widget.lesson.id,
           score: _score,
@@ -343,10 +357,10 @@ class _QuizScreenState extends State<QuizScreen> {
         );
     if (!mounted) return;
     final answers = <LearningAnswer>[];
-    for (var i = 0; i < widget.lesson.questions.length; i++) {
+    for (var i = 0; i < _questions.length; i++) {
       if (i >= _selectedIndexes.length) break;
       answers.add(LearningAnswer(
-        questionCode: widget.lesson.questions[i].id,
+        questionCode: _questions[i].id,
         selectedIndex: _selectedIndexes[i],
       ));
     }
@@ -365,7 +379,7 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildResultScreen(BuildContext context, Color color) {
-    final total = widget.lesson.questions.length;
+    final total = _questions.length;
     final ratio = total == 0 ? 0 : _score / total;
     final stars = ratio >= 0.9
         ? 3
@@ -442,6 +456,7 @@ class _QuizScreenState extends State<QuizScreen> {
                           child: OutlinedButton(
                             onPressed: () {
                               setState(() {
+                                _questions = _drawSession();
                                 _index = 0;
                                 _score = 0;
                                 _selected = null;

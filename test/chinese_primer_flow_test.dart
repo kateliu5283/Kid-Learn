@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kid_learn/curriculum/catalog.dart';
 import 'package:kid_learn/curriculum/chinese/primer/kangxuan_primer.dart';
+import 'package:kid_learn/curriculum/lesson_quiz_session.dart';
 import 'package:kid_learn/models/lesson.dart';
 import 'package:kid_learn/providers/progress_provider.dart';
 import 'package:kid_learn/screens/handwriting/handwriting_hub_screen.dart';
@@ -55,7 +58,8 @@ void main() {
 
     expect(find.text('生字手寫'), findsOneWidget);
     expect(find.text('${lesson.writingPractice.length} 個字'), findsOneWidget);
-    expect(find.text('${lesson.questions.length} 題'), findsOneWidget);
+    expect(find.text('5 題'), findsOneWidget);
+    expect(lesson.questions.length, greaterThan(5));
 
     await tester.ensureVisible(find.text('生字手寫'));
     await tester.tap(find.text('生字手寫'));
@@ -105,13 +109,23 @@ void main() {
     expect(find.text('生字手寫'), findsNothing);
   });
 
-  testWidgets('測驗會用本課題庫，答對後進到下一題', (tester) async {
+  testWidgets('測驗每次從本課題庫抽 5 題，答對後進到下一題', (tester) async {
     final lesson = kKangxuanPrimerLessons.first;
-    final first = lesson.questions.first;
-    await _pump(tester, QuizScreen(lesson: lesson));
+    expect(lesson.questions.length, greaterThan(5));
+    await _pump(
+      tester,
+      QuizScreen(lesson: lesson, random: Random(1)),
+    );
 
-    expect(find.text('貓咪（1/${lesson.questions.length}）'), findsOneWidget);
-    // 一年級題幹／選項用 ZhuyinText，以 ZhuyinText／Text 找整句
+    expect(find.text('貓咪（1/5）'), findsOneWidget);
+    expect(find.text('第 1 題'), findsOneWidget);
+
+    // 用固定種子可重現抽到的第一題；一年級用 ZhuyinText 顯示。
+    final session = sampleLessonQuizQuestions(
+      lesson.questions,
+      random: Random(1),
+    );
+    final first = session.first;
     expect(_textOrZhuyin(first.prompt), findsWidgets);
 
     final answer = first.options[first.correctIndex];
@@ -129,7 +143,8 @@ void main() {
     await tester.tap(find.text('下一題'));
     await tester.pump();
     expect(find.text('第 2 題'), findsOneWidget);
-    expect(_textOrZhuyin(lesson.questions[1].prompt), findsWidgets);
+    expect(find.text('貓咪（2/5）'), findsOneWidget);
+    expect(_textOrZhuyin(session[1].prompt), findsWidgets);
   });
 
   testWidgets('手機上的四個選項會拉高，填滿題目下方', (tester) async {
@@ -139,15 +154,21 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     final lesson = kKangxuanPrimerLessons.first;
+    final first = sampleLessonQuizQuestions(
+      lesson.questions,
+      random: Random(1),
+    ).first;
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => ProgressProvider(),
-        child: MaterialApp(home: QuizScreen(lesson: lesson)),
+        child: MaterialApp(
+          home: QuizScreen(lesson: lesson, random: Random(1)),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
-    for (final option in lesson.questions.first.options) {
+    for (final option in first.options) {
       final tile = find.ancestor(
         of: _textOrZhuyin(option),
         matching: find.byType(InkWell),
@@ -157,7 +178,7 @@ void main() {
 
     await tester.tap(
       find.ancestor(
-        of: _textOrZhuyin(lesson.questions.first.options.first),
+        of: _textOrZhuyin(first.options.first),
         matching: find.byType(InkWell),
       ),
     );

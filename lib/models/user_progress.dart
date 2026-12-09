@@ -3,6 +3,9 @@ class LessonProgress {
   final bool completed;
   final int stars;
   final int lastScore;
+
+  /// 上次課後練習的題數；舊資料可能為 0。
+  final int lastTotal;
   final DateTime? lastStudiedAt;
 
   const LessonProgress({
@@ -10,6 +13,7 @@ class LessonProgress {
     this.completed = false,
     this.stars = 0,
     this.lastScore = 0,
+    this.lastTotal = 0,
     this.lastStudiedAt,
   });
 
@@ -17,6 +21,7 @@ class LessonProgress {
     bool? completed,
     int? stars,
     int? lastScore,
+    int? lastTotal,
     DateTime? lastStudiedAt,
   }) {
     return LessonProgress(
@@ -24,6 +29,7 @@ class LessonProgress {
       completed: completed ?? this.completed,
       stars: stars ?? this.stars,
       lastScore: lastScore ?? this.lastScore,
+      lastTotal: lastTotal ?? this.lastTotal,
       lastStudiedAt: lastStudiedAt ?? this.lastStudiedAt,
     );
   }
@@ -33,6 +39,7 @@ class LessonProgress {
         'completed': completed,
         'stars': stars,
         'lastScore': lastScore,
+        'lastTotal': lastTotal,
         'lastStudiedAt': lastStudiedAt?.toIso8601String(),
       };
 
@@ -41,6 +48,7 @@ class LessonProgress {
         completed: json['completed'] as bool? ?? false,
         stars: json['stars'] as int? ?? 0,
         lastScore: json['lastScore'] as int? ?? 0,
+        lastTotal: json['lastTotal'] as int? ?? 0,
         lastStudiedAt: json['lastStudiedAt'] != null
             ? DateTime.tryParse(json['lastStudiedAt'] as String)
             : null,
@@ -78,6 +86,8 @@ LessonProgress mergeRemoteLesson(
     completed: true,
     stars: stars < 0 ? 0 : (stars > 3 ? 3 : stars),
     lastScore: useRemoteScore ? remote.lastScore : local.lastScore,
+    // 雲端摘要沒有 total，沿用本機紀錄。
+    lastTotal: local.lastTotal,
     lastStudiedAt: useRemoteScore ? remoteAt : localAt,
   );
 }

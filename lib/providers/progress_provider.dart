@@ -327,6 +327,7 @@ class ProgressProvider extends ChangeNotifier {
       completed: true,
       stars: stars > prev.stars ? stars : prev.stars,
       lastScore: score,
+      lastTotal: total,
       lastStudiedAt: DateTime.now(),
     );
     notifyListeners();

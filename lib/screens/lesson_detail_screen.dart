@@ -42,7 +42,11 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           _buildHeader(subject.color),
           const SizedBox(height: 16),
           if (hasStudied)
-            _buildProgressCard(progress.lastScore, progress.stars),
+            _buildProgressCard(
+              progress.lastScore,
+              progress.lastTotal,
+              progress.stars,
+            ),
           if (hasStudied) const SizedBox(height: 16),
           Container(
             width: double.infinity,
@@ -125,7 +129,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
             subtitle: '檢驗學習成果',
             icon: Icons.quiz_rounded,
             color: const Color(0xFFFFA726),
-            badge: '${lesson.questions.length} 題',
+            badge: '${lessonQuizSessionSize(lesson.questions.length)} 題',
             disabled: lesson.questions.isEmpty,
             onTap: lesson.questions.isEmpty
                 ? null
@@ -228,7 +232,10 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
     );
   }
 
-  Widget _buildProgressCard(int lastScore, int stars) {
+  Widget _buildProgressCard(int lastScore, int lastTotal, int stars) {
+    final total = lastTotal > 0
+        ? lastTotal
+        : lessonQuizSessionSize(lesson.questions.length);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -242,7 +249,7 @@ class _LessonDetailScreenState extends State<LessonDetailScreen> {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '上次成績 $lastScore / ${lesson.questions.length} 分',
+              '上次成績 $lastScore / $total 分',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
           ),

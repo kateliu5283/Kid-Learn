@@ -403,7 +403,7 @@ class _LessonCoverCard extends StatelessWidget {
               const Icon(Icons.quiz, color: Colors.white, size: 14),
               const SizedBox(width: 4),
               Text(
-                '${lesson.questions.length} 題',
+                '${lessonQuizSessionSize(lesson.questions.length)} 題',
                 style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ],
