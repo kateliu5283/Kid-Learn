@@ -1,5 +1,6 @@
 import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vertical_zhuyin.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../curriculum/handwriting/character_sets.dart';
@@ -337,23 +338,20 @@ class _StrokeOrderChallengeScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      _currentItem.char,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      _currentItem.zhuyin,
-                      style: const TextStyle(
-                          color: Colors.white, fontSize: 13),
-                    ),
-                  ],
+                CharWithZhuyin(
+                  char: _currentItem.char,
+                  reading: _currentItem.zhuyin,
+                  charStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  zhuyinStyle: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    height: 1,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(

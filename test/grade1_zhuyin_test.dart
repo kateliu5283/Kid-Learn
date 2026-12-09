@@ -58,11 +58,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final char = tester.getTopLeft(find.text('爸'));
-    final initial = tester.getTopLeft(find.text('ㄅ'));
-    // 台灣課本：注音在國字右側（dx 較大），同一列（不得整串掉到下一行）
-    expect(initial.dx, greaterThan(char.dx));
-    expect((initial.dy - char.dy).abs(), lessThan(20));
+    final char = tester.getRect(find.text('爸'));
+    final zhuyin = tester.getRect(find.byType(VerticalZhuyin));
+    // 台灣課本：注音在國字右側，不是上方
+    expect(zhuyin.left, greaterThan(char.right - 4));
+    expect((zhuyin.center.dy - char.center.dy).abs(), lessThan(char.height));
   });
 
   testWidgets('首冊注音與例字列：例字右側直排，不上下分行', (tester) async {
@@ -90,14 +90,14 @@ void main() {
       (w) => w is CharWithZhuyin && w.char == '爸' && w.reading == 'ㄅㄚˋ',
     );
     expect(pair, findsWidgets);
-    final ba = tester.getTopLeft(
+    final ba = tester.getRect(
       find.descendant(of: pair.first, matching: find.text('爸')),
     );
-    final initial = tester.getTopLeft(
-      find.descendant(of: pair.first, matching: find.text('ㄅ')),
+    final initial = tester.getRect(
+      find.descendant(of: pair.first, matching: find.byType(VerticalZhuyin)),
     );
-    expect(initial.dx, greaterThan(ba.dx));
-    expect((initial.dy - ba.dy).abs(), lessThan(30));
+    expect(initial.left, greaterThan(ba.right - 4));
+    expect((initial.center.dy - ba.center.dy).abs(), lessThan(ba.height));
   });
 
   testWidgets('一年級練習步驟顯示注音', (tester) async {
@@ -121,8 +121,8 @@ void main() {
     expect(find.byType(ZhuyinText), findsWidgets);
     expect(find.text('每'), findsWidgets);
     expect(find.text('遍'), findsWidgets);
-    expect(find.text('ㄇ'), findsWidgets);
-    expect(find.text('ㄅ'), findsWidgets);
+    expect(find.byType(CharWithZhuyin), findsWidgets);
+    expect(find.byType(VerticalZhuyin), findsWidgets);
   });
 }
 

@@ -751,9 +751,9 @@ class _PhonicsRow extends StatelessWidget {
       height: 1.1,
     );
     final zhuyinStyle = TextStyle(
-      fontSize: compact ? 12 : 13,
+      fontSize: compact ? 10 : 11,
       fontWeight: FontWeight.w700,
-      height: 1.05,
+      height: 1,
       color: Colors.grey.shade800,
     );
     final meaningStyle = TextStyle(
@@ -767,19 +767,16 @@ class _PhonicsRow extends StatelessWidget {
     final children = <Widget>[];
 
     if (parts.symbol != null) {
+      // 復韻（ㄧㄡ、ㄨㄛ）必須單行，不可因窄寬被拆成兩列。
       children.add(
-        SizedBox(
-          width: compact ? 36 : 44,
-          child: Text(
-            parts.symbol!,
-            textAlign: TextAlign.center,
-            softWrap: false,
-            style: TextStyle(
-              fontSize: compact ? 24 : 28,
-              fontWeight: FontWeight.w900,
-              color: accent,
-              height: 1.1,
-            ),
+        ZhuyinSymbolLabel(
+          parts.symbol!,
+          maxWidth: compact ? 52 : 64,
+          style: TextStyle(
+            fontSize: compact ? 24 : 28,
+            fontWeight: FontWeight.w900,
+            color: accent,
+            height: 1,
           ),
         ),
       );

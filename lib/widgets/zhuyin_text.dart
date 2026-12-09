@@ -7,7 +7,7 @@ import 'vertical_zhuyin.dart';
 bool lessonNeedsZhuyin(Lesson lesson) => lesson.grade == 1;
 
 /// 台灣課本式：國字在左，注音直排在右側，聲調在注音欄右側。
-/// 國字與注音同一列，不上下分行；連續注音符合成一段（復韻不拆開換行）。
+/// 連續注音（含復韻 ㄧㄡ）視為同一單元，不拆成獨立字元列。
 class ZhuyinText extends StatelessWidget {
   final String text;
   final TextStyle? style;
@@ -32,33 +32,46 @@ class ZhuyinText extends StatelessWidget {
     );
     final ruby = zhuyinStyle ??
         TextStyle(
-          fontSize: (base.fontSize ?? 16) * 0.38,
-          fontWeight: FontWeight.w600,
-          height: 1.05,
+          fontSize: (base.fontSize ?? 16) * 0.36,
+          fontWeight: FontWeight.w700,
+          height: 1,
           color: (color ?? base.color)?.withValues(alpha: 0.8) ??
               Colors.grey.shade700,
         );
 
     final children = <Widget>[];
-    final buffer = StringBuffer();
+    final runes = text.runes.toList();
+    var i = 0;
+    while (i < runes.length) {
+      final ch = String.fromCharCode(runes[i]);
 
-    void flushPlain() {
-      if (buffer.isEmpty) return;
-      children.add(Text(buffer.toString(), style: base, softWrap: false));
-      buffer.clear();
-    }
-
-    for (final rune in text.runes) {
-      final ch = String.fromCharCode(rune);
-      final reading = isHanChar(ch) ? grade1ZhuyinOf(ch) : null;
-      if (reading == null || reading.isEmpty) {
-        buffer.write(ch);
+      // 連續注音／聲調（復韻如 ㄧㄡ）整段保留，不逐字拆欄。
+      if (isZhuyinChar(ch)) {
+        final start = i;
+        i++;
+        while (i < runes.length &&
+            isZhuyinChar(String.fromCharCode(runes[i]))) {
+          i++;
+        }
+        final cluster = String.fromCharCodes(runes.sublist(start, i));
+        children.add(
+          Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: ZhuyinSymbolLabel(cluster, style: base),
+          ),
+        );
         continue;
       }
-      flushPlain();
+
+      final reading = isHanChar(ch) ? grade1ZhuyinOf(ch) : null;
+      if (reading == null || reading.isEmpty) {
+        children.add(Text(ch, style: base));
+        i++;
+        continue;
+      }
       children.add(
         Padding(
-          padding: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsets.only(right: 3, bottom: 1),
           child: CharWithZhuyin(
             char: ch,
             reading: reading,
@@ -67,8 +80,8 @@ class ZhuyinText extends StatelessWidget {
           ),
         ),
       );
+      i++;
     }
-    flushPlain();
 
     return Semantics(
       label: text,
