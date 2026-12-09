@@ -1,6 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../curriculum/handwriting/stroke_templates.dart';
+
+/// 把 `[0,1]×[0,1]` 正規化點換成畫布像素座標。
+///
+/// 灰階提示（含注音）與藍色引導軌跡必須共用此轉換，避免相對偏移。
+Offset strokePointToCanvas(Offset normalized, Size size) =>
+    Offset(normalized.dx * size.width, normalized.dy * size.height);
+
 /// 使用者筆劃：每一筆是一條點序列
 class Stroke {
   final List<Offset> points;
@@ -103,6 +111,39 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
     });
   }
 
+  /// 有筆順模板（含注音符號）時，灰階改畫同一套正規化筆畫；
+  /// 沒有模板才退回系統字型。所有繪圖層都用 [Positioned.fill]，
+  /// 保證與藍軌跡拿到同一個 canvas Size。
+  Widget _buildHintLayer() {
+    final template = templateFor(widget.targetChar);
+    if (template != null) {
+      return Positioned.fill(
+        child: CustomPaint(
+          painter: _TemplateHintPainter(template: template),
+        ),
+      );
+    }
+    return Positioned.fill(
+      child: Center(
+        child: FractionallySizedBox(
+          widthFactor: 0.92,
+          heightFactor: 0.92,
+          child: FittedBox(
+            child: Text(
+              widget.targetChar,
+              style: TextStyle(
+                fontSize: 200,
+                color: Colors.grey.shade200,
+                fontWeight: FontWeight.w300,
+                height: 1,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
@@ -123,42 +164,27 @@ class _HandwritingCanvasState extends State<HandwritingCanvas> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(18),
           child: Stack(
+            fit: StackFit.expand,
             children: [
-              if (widget.showHint)
-                Center(
-                  child: FractionallySizedBox(
-                    widthFactor: 0.92,
-                    heightFactor: 0.92,
-                    child: FittedBox(
-                      child: Text(
-                        widget.targetChar,
-                        style: TextStyle(
-                          fontSize: 200,
-                          color: Colors.grey.shade200,
-                          fontWeight: FontWeight.w300,
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+              if (widget.showHint) _buildHintLayer(),
               if (widget.showGuide)
-                CustomPaint(
-                  size: Size.infinite,
-                  painter: _GridPainter(),
+                Positioned.fill(
+                  child: CustomPaint(painter: _GridPainter()),
                 ),
               if (widget.ghost != null)
-                CustomPaint(
-                  size: Size.infinite,
-                  painter: _GhostPainter(ghost: widget.ghost!),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _GhostPainter(ghost: widget.ghost!),
+                  ),
                 ),
-              CustomPaint(
-                size: Size.infinite,
-                painter: _StrokesPainter(
-                  strokes: [
-                    ...widget.strokes,
-                    if (_current != null) _current!,
-                  ],
+              Positioned.fill(
+                child: CustomPaint(
+                  painter: _StrokesPainter(
+                    strokes: [
+                      ...widget.strokes,
+                      if (_current != null) _current!,
+                    ],
+                  ),
                 ),
               ),
               if (!widget.locked)
@@ -274,6 +300,41 @@ class _GridPainter extends CustomPainter {
   bool shouldRepaint(covariant _GridPainter oldDelegate) => false;
 }
 
+/// 用筆順模板畫整字／整符灰階提示（與藍色引導共用 [strokePointToCanvas]）。
+class _TemplateHintPainter extends CustomPainter {
+  _TemplateHintPainter({required this.template});
+  final CharacterTemplate template;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFE0E0E0)
+      ..strokeWidth = 18
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    for (final stroke in template.strokes) {
+      if (stroke.points.isEmpty) continue;
+      final px =
+          stroke.points.map((p) => strokePointToCanvas(p, size)).toList();
+      if (px.length == 1) {
+        canvas.drawCircle(px.first, paint.strokeWidth / 2, paint);
+        continue;
+      }
+      final path = Path()..moveTo(px.first.dx, px.first.dy);
+      for (var i = 1; i < px.length; i++) {
+        path.lineTo(px[i].dx, px[i].dy);
+      }
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _TemplateHintPainter oldDelegate) =>
+      oldDelegate.template != template;
+}
+
 /// 畫虛線參考軌跡 + 箭頭
 class _GhostPainter extends CustomPainter {
   _GhostPainter({required this.ghost});
@@ -290,10 +351,9 @@ class _GhostPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round
       ..style = PaintingStyle.stroke;
 
-    // 先把 0-1 座標展開到畫布大小
-    final pxPoints = ghost.points
-        .map((p) => Offset(p.dx * size.width, p.dy * size.height))
-        .toList();
+    // 與灰階提示共用同一轉換（含注音 ㄋ 等），避免偏上偏右
+    final pxPoints =
+        ghost.points.map((p) => strokePointToCanvas(p, size)).toList();
 
     // 虛線 path（每 12px 實 + 8px 空）
     const dashOn = 12.0;
